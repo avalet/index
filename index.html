@@ -3,35 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AVALET — Web Design, 3D &amp; Interactive Portfolio</title>
-  <meta name="description" content="Selected web design, 3D interactive games, and digital craft by avalet." />
-  <meta name="theme-color" content="#08090c" />
+  <title>AVALET — The Virtual Library</title>
+  <meta name="description" content="A virtual library and archival reading room of websites, 3D worlds, and interactive works by avalet." />
+  <meta name="theme-color" content="#0c0a08" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --bg: #07080b;
-      --bg-elevated: #0e1017;
-      --bg-card: #11141d;
-      --bg-card-hover: #161a26;
-      --ink: #f4f1ea;
-      --ink-muted: #989fb0;
-      --ink-dim: #666d7e;
-      --gold: #d8b982;
-      --gold-bright: #ebd2a2;
-      --gold-soft: rgba(216, 185, 130, 0.13);
-      --gold-border: rgba(216, 185, 130, 0.38);
-      --cobalt: #6ea8ff;
-      --line: rgba(244, 241, 234, 0.085);
-      --line-strong: rgba(244, 241, 234, 0.18);
-      --radius-lg: 22px;
-      --radius-md: 14px;
+      --bg: #0c0a08;
+      --bg-wood: #16120e;
+      --bg-shelf: #1d1712;
+      --bg-desk: #13100d;
+      --paper: #f3eadb;
+      --paper-muted: #cfc3af;
+      --ink: #f5efe4;
+      --ink-muted: #a69b8a;
+      --ink-dim: #73695b;
+      --brass: #d5b06e;
+      --brass-bright: #ebd09b;
+      --brass-soft: rgba(213, 176, 110, 0.14);
+      --brass-border: rgba(213, 176, 110, 0.36);
+      --line: rgba(243, 234, 219, 0.09);
+      --line-strong: rgba(243, 234, 219, 0.18);
       --serif: "Cormorant Garamond", Georgia, serif;
-      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -49,490 +48,135 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.55;
+      min-height: 100vh;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      selection-background-color: var(--gold);
     }
 
     ::selection {
-      background: rgba(216, 185, 130, 0.28);
+      background: rgba(213, 176, 110, 0.3);
       color: var(--ink);
     }
 
-    /* Ambient studio glow + subtle film grain */
-    .ambient-glow {
+    /* Warm library lamp ambiance + paper grain */
+    .library-ambiance {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(900px 540px at 82% 8%, rgba(216, 185, 130, 0.09), transparent 60%),
-        radial-gradient(760px 520px at 8% 36%, rgba(110, 168, 255, 0.075), transparent 60%),
-        radial-gradient(640px 480px at 50% 95%, rgba(216, 185, 130, 0.05), transparent 65%);
+        radial-gradient(950px 520px at 50% -8%, rgba(213, 176, 110, 0.14), transparent 62%),
+        radial-gradient(680px 500px at 12% 70%, rgba(164, 92, 54, 0.08), transparent 65%),
+        radial-gradient(720px 520px at 88% 65%, rgba(74, 108, 148, 0.08), transparent 65%);
     }
 
-    .grain-overlay {
+    .grain {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 2;
-      opacity: 0.032;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* Scroll Progress Bar */
-    .scroll-progress {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 2px;
-      width: 0%;
-      z-index: 60;
-      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
-      box-shadow: 0 0 12px rgba(216, 185, 130, 0.65);
-      transition: width 0.08s linear;
-    }
-
-    .shell {
-      position: relative;
       z-index: 1;
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 28px;
+      opacity: 0.038;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* Sticky Glass Navigation */
-    .nav-wrap {
+    /* Top Archival Header */
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(7, 8, 11, 0.72);
+      background: rgba(12, 10, 8, 0.82);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--line);
     }
 
-    nav {
-      max-width: 1240px;
+    .topbar-inner {
+      max-width: 1340px;
       margin: 0 auto;
-      padding: 18px 28px;
+      padding: 16px 28px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--ink);
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      font-size: 0.86rem;
-      text-transform: uppercase;
-    }
-
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 14px rgba(216, 185, 130, 0.8);
-      animation: pulse-dot 2.8s ease-in-out infinite;
-    }
-
-    @keyframes pulse-dot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.72; }
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-    }
-
-    .nav-links a {
-      color: inherit;
-      text-decoration: none;
-      position: relative;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:not(.nav-pill)::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: -4px;
-      width: 0;
-      height: 1px;
-      background: var(--gold);
-      transition: width 0.25s var(--ease-out);
-    }
-
-    .nav-links a:hover {
-      color: var(--ink);
-    }
-
-    .nav-links a:not(.nav-pill):hover::after {
-      width: 100%;
-    }
-
-    .nav-pill {
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-border);
-      color: var(--gold) !important;
-      background: var(--gold-soft);
-      font-weight: 600;
-      font-size: 0.82rem;
-      transition: background 0.2s, transform 0.2s;
-    }
-
-    .nav-pill:hover {
-      background: rgba(216, 185, 130, 0.24);
-      transform: translateY(-1px);
-    }
-
-    /* Hero */
-    .hero {
-      display: grid;
-      grid-template-columns: 1.06fr 0.94fr;
-      gap: 52px;
-      align-items: center;
-      padding: 68px 0 76px;
-    }
-
-    .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 22px;
-    }
-
-    .kicker-line {
-      width: 28px;
-      height: 1px;
-      background: var(--gold);
-      opacity: 0.7;
-    }
-
-    h1 {
-      font-family: var(--serif);
-      font-size: clamp(3.1rem, 5.8vw, 5.25rem);
-      font-weight: 500;
-      line-height: 0.96;
-      letter-spacing: -0.022em;
-      margin-bottom: 24px;
-    }
-
-    h1 em {
-      font-style: italic;
-      color: var(--gold);
-      font-weight: 400;
-    }
-
-    .hero-copy {
-      color: var(--ink-muted);
-      font-size: 1.04rem;
-      max-width: 48ch;
-      margin-bottom: 34px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 44px;
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 26px;
-      border-radius: 999px;
-      background: var(--ink);
-      color: var(--bg);
-      font-weight: 600;
-      font-size: 0.9rem;
-      text-decoration: none;
-      transition: transform 0.25s var(--ease-out), background 0.25s, box-shadow 0.25s;
-    }
-
-    .btn-primary:hover {
-      background: var(--gold);
-      transform: translateY(-2px);
-      box-shadow: 0 12px 30px rgba(216, 185, 130, 0.26);
-    }
-
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 13px 22px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      color: var(--ink);
-      font-weight: 500;
-      font-size: 0.9rem;
-      text-decoration: none;
-      transition: border-color 0.2s, background 0.2s, transform 0.2s;
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--gold-border);
-      background: rgba(255, 255, 255, 0.04);
-      transform: translateY(-1px);
-    }
-
-    .hero-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 36px;
-      padding-top: 26px;
-      border-top: 1px solid var(--line);
-    }
-
-    .metric-val {
-      font-family: var(--serif);
-      font-size: 2rem;
-      font-weight: 600;
-      line-height: 1;
-      color: var(--ink);
-    }
-
-    .metric-label {
-      font-family: var(--mono);
-      font-size: 0.71rem;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--ink-dim);
-      margin-top: 7px;
-    }
-
-    /* Blender 3D Hero Stage */
-    .hero-stage-wrap {
-      perspective: 1100px;
-    }
-
-    .hero-stage {
-      position: relative;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      border: 1px solid var(--line-strong);
-      background: var(--bg-elevated);
-      aspect-ratio: 4 / 3;
-      box-shadow:
-        0 34px 90px rgba(0, 0, 0, 0.62),
-        0 0 0 1px rgba(216, 185, 130, 0.08) inset;
-      transform-style: preserve-3d;
-      transition: transform 0.35s var(--ease-out), border-color 0.3s;
-    }
-
-    .hero-stage:hover {
-      border-color: var(--gold-border);
-    }
-
-    .hero-stage img,
-    .hero-stage model-viewer {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: opacity 0.45s var(--ease-out);
-    }
-
-    .hero-stage img {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .hero-stage model-viewer {
-      opacity: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 45%, #1b2234, #07080b);
-    }
-
-    .hero-stage.is-3d img {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .hero-stage.is-3d model-viewer {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .stage-badge {
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      z-index: 3;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(7, 8, 11, 0.68);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(244, 241, 234, 0.12);
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
-
-    .stage-badge-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 8px var(--gold);
-    }
-
-    .stage-overlay {
-      position: absolute;
-      left: 16px;
-      right: 16px;
-      bottom: 16px;
-      z-index: 3;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: 13px;
-      background: rgba(7, 8, 11, 0.76);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-    }
-
-    .stage-caption {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-      letter-spacing: 0.04em;
-    }
-
-    .stage-caption strong {
-      color: var(--gold);
-      font-weight: 500;
-    }
-
-    .toggle-3d {
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-border);
-      background: var(--gold-soft);
-      color: var(--gold);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .toggle-3d:hover {
-      background: var(--gold);
-      color: var(--bg);
-    }
-
-    /* Marquee Strip */
-    .marquee {
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      padding: 16px 0;
-      overflow: hidden;
-      margin-bottom: 76px;
-      background: rgba(255, 255, 255, 0.01);
-    }
-
-    .marquee-track {
-      display: flex;
-      gap: 36px;
-      width: max-content;
-      animation: scroll-left 30s linear infinite;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--ink-dim);
-    }
-
-    .marquee:hover .marquee-track {
-      animation-play-state: paused;
-    }
-
-    .marquee-track span.dot {
-      color: var(--gold);
-    }
-
-    @keyframes scroll-left {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-
-    /* Section Header */
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
       justify-content: space-between;
       gap: 20px;
-      margin-bottom: 34px;
-    }
-
-    .section-title {
-      font-family: var(--serif);
-      font-size: clamp(2.1rem, 3.8vw, 3.1rem);
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      line-height: 1.05;
-    }
-
-    .controls {
-      display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
     }
 
-    .search-box {
+    .ex-libris {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .crest {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--brass-border);
+      background: linear-gradient(145deg, rgba(213, 176, 110, 0.18), rgba(213, 176, 110, 0.04));
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--brass);
+      box-shadow: 0 0 18px rgba(213, 176, 110, 0.16);
+    }
+
+    .ex-libris-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .ex-libris-title {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .ex-libris-sub {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brass);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .catalog-search {
       position: relative;
     }
 
-    .search-box input {
-      width: 225px;
-      padding: 9px 34px 9px 36px;
+    .catalog-search input {
+      width: 230px;
+      padding: 8px 34px 8px 34px;
       border-radius: 999px;
       border: 1px solid var(--line-strong);
-      background: var(--bg-elevated);
+      background: rgba(255, 255, 255, 0.03);
       color: var(--ink);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       outline: none;
-      transition: border-color 0.2s, width 0.25s var(--ease-out);
+      transition: border-color 0.2s, width 0.25s var(--ease);
     }
 
-    .search-box input:focus {
-      border-color: var(--gold-border);
-      width: 260px;
+    .catalog-search input:focus {
+      border-color: var(--brass-border);
+      width: 265px;
     }
 
-    .search-box svg {
+    .catalog-search svg {
       position: absolute;
-      left: 13px;
+      left: 12px;
       top: 50%;
       transform: translateY(-50%);
       width: 14px;
@@ -541,280 +185,33 @@
       pointer-events: none;
     }
 
-    .search-kbd {
+    .kbd-hint {
       position: absolute;
       right: 11px;
       top: 50%;
       transform: translateY(-50%);
       font-family: var(--mono);
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       color: var(--ink-dim);
       border: 1px solid var(--line-strong);
-      border-radius: 5px;
+      border-radius: 4px;
       padding: 1px 5px;
       pointer-events: none;
     }
 
-    .filter-btn {
-      padding: 8px 15px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--ink-muted);
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .filter-btn:hover {
-      color: var(--ink);
-      border-color: var(--line-strong);
-    }
-
-    .filter-btn.active {
-      background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
-    }
-
-    /* Portfolio Grid */
-    .works-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 22px;
-      margin-bottom: 88px;
-    }
-
-    .work-card {
-      position: relative;
-      grid-column: span 6;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      transition: transform 0.35s var(--ease-out), border-color 0.3s, box-shadow 0.35s var(--ease-out);
-      --mx: 50%;
-      --my: 50%;
-    }
-
-    .work-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-      opacity: 0;
-      background: radial-gradient(420px circle at var(--mx) var(--my), rgba(216, 185, 130, 0.12), transparent 55%);
-      transition: opacity 0.3s;
-    }
-
-    .work-card:hover::before {
-      opacity: 1;
-    }
-
-    .work-card.featured {
-      grid-column: span 12;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-    }
-
-    .work-card:hover {
-      transform: translateY(-5px);
-      border-color: var(--gold-border);
-      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.5);
-    }
-
-    .work-visual {
-      position: relative;
-      min-height: 230px;
-      padding: 26px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .work-card.featured .work-visual {
-      min-height: 315px;
-      border-bottom: none;
-      border-right: 1px solid var(--line);
-    }
-
-    /* Architectural subtle grid pattern inside each visual */
-    .work-visual::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(244, 241, 234, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(244, 241, 234, 0.04) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(ellipse at 70% 35%, black 15%, transparent 75%);
-      -webkit-mask-image: radial-gradient(ellipse at 70% 35%, black 15%, transparent 75%);
-      pointer-events: none;
-    }
-
-    .work-visual::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 80% 18%, rgba(255, 255, 255, 0.09), transparent 55%);
-      pointer-events: none;
-      transition: transform 0.5s var(--ease-out);
-    }
-
-    .work-card:hover .work-visual::after {
-      transform: scale(1.06);
-    }
-
-    /* Art-directed per-project visual themes */
-    .theme-heliniere {
-      background: linear-gradient(135deg, #1b2820 0%, #0e1310 55%, #2a2419 100%);
-    }
-    .theme-henry {
-      background: linear-gradient(135deg, #2c1638 0%, #111322 55%, #301f13 100%);
-    }
-    .theme-portfolio {
-      background: linear-gradient(135deg, #132033 0%, #0d1018 55%, #241f18 100%);
-    }
-    .theme-gta {
-      background: linear-gradient(135deg, #321d15 0%, #13111a 55%, #152930 100%);
-    }
-    .theme-preview {
-      background: linear-gradient(135deg, #241f15 0%, #101116 55%, #1c202b 100%);
-    }
-
-    .visual-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: relative;
-      z-index: 1;
-    }
-
-    .work-num {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--gold);
-      letter-spacing: 0.08em;
-    }
-
-    .work-tag {
-      font-family: var(--mono);
-      font-size: 0.69rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: rgba(7, 8, 11, 0.58);
-      border: 1px solid rgba(244, 241, 234, 0.14);
-      color: var(--ink);
-    }
-
-    .visual-monogram {
-      position: relative;
-      z-index: 1;
-      font-family: var(--serif);
-      font-size: clamp(2.15rem, 3.2vw, 3.35rem);
-      font-style: italic;
-      color: rgba(244, 241, 234, 0.9);
-      line-height: 1.04;
-      letter-spacing: -0.02em;
-      margin-top: 38px;
-      transition: transform 0.35s var(--ease-out);
-    }
-
-    .work-card:hover .visual-monogram {
-      transform: translateX(4px);
-    }
-
-    .visual-sub {
-      position: relative;
-      z-index: 1;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: rgba(244, 241, 234, 0.56);
-      margin-top: 8px;
-    }
-
-    .work-body {
-      padding: 26px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex: 1;
-      position: relative;
-      z-index: 3;
-    }
-
-    .work-body h3 {
-      font-family: var(--serif);
-      font-size: 1.75rem;
-      font-weight: 500;
-      margin-bottom: 10px;
-      line-height: 1.15;
-    }
-
-    .work-body h3 a {
-      color: inherit;
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .work-body h3 a:hover {
-      color: var(--gold);
-    }
-
-    .work-body p {
-      color: var(--ink-muted);
-      font-size: 0.93rem;
-      margin-bottom: 22px;
-    }
-
-    .work-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
-    }
-
-    .work-footer-actions {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .launch-btn {
+    .view-toggle {
       display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--gold);
-      font-weight: 600;
-      font-size: 0.87rem;
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .launch-btn:hover {
-      color: var(--gold-bright);
-      text-decoration: underline;
-    }
-
-    .preview-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
+      padding: 3px;
       border-radius: 999px;
       border: 1px solid var(--line-strong);
       background: rgba(255, 255, 255, 0.02);
+    }
+
+    .view-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
       color: var(--ink-muted);
       font-family: var(--mono);
       font-size: 0.72rem;
@@ -822,193 +219,446 @@
       transition: all 0.2s;
     }
 
-    .preview-btn:hover {
-      color: var(--ink);
-      border-color: var(--gold-border);
-      background: var(--gold-soft);
+    .view-btn.active {
+      background: var(--brass);
+      color: var(--bg);
+      font-weight: 600;
     }
 
-    .src-link {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--ink-dim);
-      text-decoration: none;
-      transition: color 0.15s;
-    }
-
-    .src-link:hover {
-      color: var(--ink);
-    }
-
-    /* Craft / Stack Section */
-    .craft-section {
-      padding: 68px 0;
-      border-top: 1px solid var(--line);
-    }
-
-    .craft-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-      margin-top: 30px;
-    }
-
-    .craft-card {
-      padding: 26px;
-      border-radius: var(--radius-md);
-      background: var(--bg-elevated);
-      border: 1px solid var(--line);
-      transition: border-color 0.25s, transform 0.25s var(--ease-out);
-    }
-
-    .craft-card:hover {
-      border-color: var(--gold-border);
-      transform: translateY(-3px);
-    }
-
-    .craft-idx {
+    .pill-link {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--brass-border);
+      background: var(--brass-soft);
+      color: var(--brass);
       font-family: var(--mono);
       font-size: 0.72rem;
-      color: var(--gold);
-      margin-bottom: 12px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .pill-link:hover {
+      background: var(--brass);
+      color: var(--bg);
+    }
+
+    /* Main Container */
+    .library-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 36px 28px 72px;
+    }
+
+    /* Foyer Banner */
+    .foyer {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 36px;
+      align-items: center;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 36px;
+    }
+
+    .foyer-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin-bottom: 14px;
+    }
+
+    .foyer-kicker::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--brass);
+    }
+
+    .foyer h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 4.8vw, 4.3rem);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .foyer h1 em {
+      font-style: italic;
+      color: var(--brass);
+      font-weight: 400;
+    }
+
+    .foyer-desc {
+      color: var(--ink-muted);
+      font-size: 0.98rem;
+      max-width: 54ch;
+      margin-bottom: 22px;
+    }
+
+    .shelf-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-tab:hover {
+      color: var(--ink);
+      border-color: var(--brass-border);
+    }
+
+    .filter-tab.active {
+      background: var(--paper);
+      color: var(--bg);
+      border-color: var(--paper);
+      font-weight: 600;
+    }
+
+    .volume-counter {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-dim);
       letter-spacing: 0.06em;
     }
 
-    .craft-card h4 {
-      font-family: var(--serif);
-      font-size: 1.48rem;
-      font-weight: 500;
-      margin-bottom: 8px;
-      line-height: 1.15;
+    /* Library Centerpiece Pedestal (Blender 3D Artifact) */
+    .pedestal {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-wood);
+      aspect-ratio: 16 / 9;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.55);
     }
 
-    .craft-card p {
-      color: var(--ink-muted);
-      font-size: 0.88rem;
-    }
-
-    /* Footer */
-    footer {
-      padding: 58px 0 46px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .footer-cta {
-      font-family: var(--serif);
-      font-size: clamp(2rem, 4vw, 3.25rem);
-      font-weight: 500;
-      line-height: 1.05;
-    }
-
-    .footer-cta em {
-      color: var(--gold);
-      font-style: italic;
-    }
-
-    .footer-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--ink-dim);
-    }
-
-    .footer-meta a {
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    .footer-meta a:hover {
-      color: var(--gold);
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 56px 20px;
-      border: 1px dashed var(--line-strong);
-      border-radius: var(--radius-lg);
-      color: var(--ink-muted);
-    }
-
-    /* Live Preview Modal */
-    .modal-backdrop {
-      position: fixed;
+    .pedestal img,
+    .pedestal model-viewer {
+      position: absolute;
       inset: 0;
-      z-index: 100;
-      background: rgba(4, 5, 8, 0.82);
-      backdrop-filter: blur(14px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.4s var(--ease);
+    }
+
+    .pedestal model-viewer {
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s var(--ease-out);
+      background: radial-gradient(circle at 50% 45%, #231c15, #0c0a08);
     }
 
-    .modal-backdrop.open {
+    .pedestal.is-3d img {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pedestal.is-3d model-viewer {
       opacity: 1;
       pointer-events: auto;
     }
 
-    .modal-shell {
-      width: min(1160px, 100%);
-      height: min(84vh, 820px);
-      background: var(--bg-elevated);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.75);
-      transform: translateY(12px) scale(0.985);
-      transition: transform 0.28s var(--ease-out);
-    }
-
-    .modal-backdrop.open .modal-shell {
-      transform: translateY(0) scale(1);
-    }
-
-    .modal-bar {
+    .pedestal-bar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 3;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 18px;
-      border-bottom: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.02);
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(12, 10, 8, 0.76);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(243, 234, 219, 0.12);
     }
 
-    .modal-title {
+    .pedestal-label {
       font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--ink);
-      white-space: nowrap;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+    }
+
+    .pedestal-label strong {
+      color: var(--brass);
+      font-weight: 500;
+    }
+
+    .pedestal-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--brass-border);
+      background: var(--brass-soft);
+      color: var(--brass);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pedestal-btn:hover {
+      background: var(--brass);
+      color: var(--bg);
+    }
+
+    /* ============================================================
+       SHELF + READING DESK WORKSPACE
+    ============================================================ */
+    .library-stage {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* Physical Bookshelf Cabinet */
+    .bookcase {
+      background: linear-gradient(180deg, #19140f 0%, #120e0b 100%);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 22px 20px 26px;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(243, 234, 219, 0.08);
+    }
+
+    .bookcase-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .bookcase-title {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brass);
+    }
+
+    .bookcase-hint {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--ink-dim);
+    }
+
+    .shelf-unit {
+      position: relative;
+      padding: 18px 14px 0;
+      margin-bottom: 24px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(213, 176, 110, 0.09), transparent 72%);
+      border-radius: 12px 12px 0 0;
+    }
+
+    .shelf-unit:last-child {
+      margin-bottom: 0;
+    }
+
+    .shelf-books {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      min-height: 238px;
+      padding: 0 6px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--brass-border) transparent;
+    }
+
+    /* Wooden Shelf Plank */
+    .shelf-plank {
+      height: 14px;
+      margin: 0 -6px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #3b2d21 0%, #261c14 55%, #17110c 100%);
+      border-top: 1px solid rgba(235, 208, 155, 0.22);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Individual Cloth-Bound Book Spine */
+    .book-spine {
+      position: relative;
+      flex: 0 0 auto;
+      width: 66px;
+      height: var(--book-h, 224px);
+      border-radius: 5px 5px 2px 2px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 3px solid rgba(255, 255, 255, 0.22);
+      border-right: 3px solid rgba(0, 0, 0, 0.45);
+      background: var(--spine-bg, linear-gradient(90deg, #2a1f1a, #3b2a22 35%, #231915));
+      color: var(--paper);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 6px;
+      transition: transform 0.32s var(--ease), box-shadow 0.32s var(--ease), border-color 0.25s;
+      box-shadow:
+        -4px 0 10px rgba(0, 0, 0, 0.45),
+        inset 0 0 18px rgba(0, 0, 0, 0.28);
+      text-align: center;
+      outline: none;
+    }
+
+    /* Decorative gold-foil spine bands */
+    .book-spine::before,
+    .book-spine::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(213, 176, 110, 0.65), transparent);
+      pointer-events: none;
+    }
+
+    .book-spine::before { top: 28px; }
+    .book-spine::after { bottom: 28px; }
+
+    .book-spine:hover,
+    .book-spine:focus-visible {
+      transform: translateY(-14px) scale(1.02);
+      border-color: var(--brass-bright);
+      box-shadow:
+        0 18px 34px rgba(0, 0, 0, 0.65),
+        0 0 22px rgba(213, 176, 110, 0.22);
+      z-index: 3;
+    }
+
+    .book-spine.selected {
+      transform: translateY(-18px) scale(1.03);
+      border-color: var(--brass-bright);
+      box-shadow:
+        0 22px 40px rgba(0, 0, 0, 0.72),
+        0 0 28px rgba(213, 176, 110, 0.35);
+      z-index: 4;
+    }
+
+    .spine-call {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+      color: var(--brass-bright);
+      opacity: 0.9;
+    }
+
+    .spine-title {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--paper);
+      max-height: 142px;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
     }
 
-    .modal-title span {
-      color: var(--gold);
-      margin-right: 8px;
+    .spine-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brass);
+      opacity: 0.85;
     }
 
-    .modal-controls {
+    /* Bookbinding Cloth Palettes */
+    .bind-oxblood { --spine-bg: linear-gradient(90deg, #4b1d1b 0%, #682926 38%, #3a1514 100%); }
+    .bind-forest  { --spine-bg: linear-gradient(90deg, #1b3428 0%, #274a39 38%, #14271e 100%); }
+    .bind-indigo  { --spine-bg: linear-gradient(90deg, #1d2842 0%, #2a3b61 38%, #151d30 100%); }
+    .bind-plum    { --spine-bg: linear-gradient(90deg, #351e3d 0%, #4d2c59 38%, #26152c 100%); }
+    .bind-ochre   { --spine-bg: linear-gradient(90deg, #4d391c 0%, #6b5028 38%, #382914 100%); }
+    .bind-slate   { --spine-bg: linear-gradient(90deg, #242b33 0%, #343e4a 38%, #1a1f26 100%); }
+
+    /* ============================================================
+       READING DESK (OPEN VOLUME + LIVE SITE PREVIEW)
+    ============================================================ */
+    .reading-desk {
+      background: linear-gradient(165deg, #17130f 0%, #100d0a 100%);
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 34px 80px rgba(0, 0, 0, 0.62);
+    }
+
+    .desk-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(243, 234, 219, 0.02);
+    }
+
+    .desk-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .call-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--brass-border);
+      background: var(--brass-soft);
+      color: var(--brass-bright);
+      letter-spacing: 0.08em;
+    }
+
+    .desk-cat {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .desk-actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .modal-btn {
-      padding: 6px 12px;
+    .desk-btn {
+      padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid var(--line-strong);
       background: transparent;
@@ -1017,458 +667,477 @@
       font-size: 0.72rem;
       cursor: pointer;
       text-decoration: none;
-      transition: all 0.18s;
+      transition: all 0.2s;
     }
 
-    .modal-btn:hover,
-    .modal-btn.active {
+    .desk-btn:hover,
+    .desk-btn.active {
       color: var(--ink);
-      border-color: var(--gold-border);
-      background: var(--gold-soft);
+      border-color: var(--brass-border);
+      background: var(--brass-soft);
     }
 
-    .modal-frame-wrap {
-      flex: 1;
+    .desk-btn-primary {
+      background: var(--paper);
+      color: var(--bg);
+      border-color: var(--paper);
+      font-weight: 600;
+    }
+
+    .desk-btn-primary:hover {
+      background: var(--brass);
+      border-color: var(--brass);
+      color: var(--bg);
+    }
+
+    .desk-body {
+      padding: 24px;
+    }
+
+    .desk-title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .desk-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 3.2vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.05;
+      color: var(--paper);
+    }
+
+    .desk-stack {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--brass);
+    }
+
+    .desk-desc {
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      max-width: 68ch;
+      margin-bottom: 20px;
+    }
+
+    /* Embedded Live Site Viewport */
+    .viewport-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: #080706;
+      height: 460px;
       display: flex;
       justify-content: center;
-      background: #040507;
-      padding: 0;
-      overflow: hidden;
     }
 
-    .modal-frame-wrap iframe {
+    .viewport-frame iframe {
       width: 100%;
       height: 100%;
       border: none;
       background: #fff;
-      transition: width 0.3s var(--ease-out);
+      transition: width 0.3s var(--ease);
     }
 
-    .modal-frame-wrap.is-mobile iframe {
+    .viewport-frame.is-mobile iframe {
       width: 390px;
       max-width: 100%;
       border-left: 1px solid var(--line-strong);
       border-right: 1px solid var(--line-strong);
     }
 
-    /* Scroll Reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.65s var(--ease-out), transform 0.65s var(--ease-out);
+    /* ============================================================
+       CARD CATALOG VIEW (ALTERNATE VIEW)
+    ============================================================ */
+    .catalog-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
     }
 
-    .reveal.in-view {
-      opacity: 1;
-      transform: translateY(0);
+    .catalog-grid.active {
+      display: grid;
     }
 
-    @media (max-width: 1040px) {
-      .craft-grid {
+    .library-stage.hidden {
+      display: none;
+    }
+
+    .index-card {
+      background: linear-gradient(180deg, #17130f 0%, #110e0b 100%);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .index-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--brass-border);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .index-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--brass);
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--line-strong);
+    }
+
+    .index-card h3 {
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 500;
+      color: var(--paper);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .index-card p {
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+    }
+
+    .index-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+    }
+
+    .index-card-footer a {
+      color: var(--brass);
+      text-decoration: none;
+    }
+
+    .index-card-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    .library-footer {
+      margin-top: 64px;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--ink-dim);
+    }
+
+    .library-footer a {
+      color: var(--brass);
+      text-decoration: none;
+    }
+
+    .empty-shelf {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      width: 100%;
+    }
+
+    @media (max-width: 1080px) {
+      .foyer {
+        grid-template-columns: 1fr;
+      }
+      .library-stage {
+        grid-template-columns: 1fr;
+      }
+      .catalog-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
-    @media (max-width: 920px) {
-      .hero {
-        grid-template-columns: 1fr;
-        padding: 44px 0 54px;
-      }
-      .work-card,
-      .work-card.featured {
-        grid-column: span 12;
-        display: flex;
-        flex-direction: column;
-      }
-      .work-card.featured .work-visual {
-        border-right: none;
-        border-bottom: 1px solid var(--line);
-      }
-      .footer-meta {
-        align-items: flex-start;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .craft-grid {
+    @media (max-width: 640px) {
+      .catalog-grid {
         grid-template-columns: 1fr;
       }
-      .nav-links {
-        gap: 16px;
+      .viewport-frame {
+        height: 360px;
       }
-      .search-box input {
+      .catalog-search input {
         width: 185px;
-      }
-      .search-box input:focus {
-        width: 210px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-      .reveal {
-        opacity: 1;
-        transform: none;
       }
     }
   </style>
 </head>
 <body>
-  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
-  <div class="ambient-glow" aria-hidden="true"></div>
-  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="library-ambiance" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 
-  <header class="nav-wrap">
-    <nav aria-label="Primary">
-      <a class="brand" href="#">
-        <span class="brand-dot" aria-hidden="true"></span>
-        AVALET
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="ex-libris" href="#">
+        <div class="crest" aria-hidden="true">A</div>
+        <div class="ex-libris-text">
+          <span class="ex-libris-title">Avalet</span>
+          <span class="ex-libris-sub">Virtual Library &middot; Est. 2026</span>
+        </div>
       </a>
-      <div class="nav-links">
-        <a href="#works">Selected Works</a>
-        <a href="#craft">Craft &amp; Tools</a>
-        <a class="nav-pill" href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+
+      <div class="topbar-controls">
+        <div class="catalog-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="search" type="search" placeholder="Search volumes..." aria-label="Search volumes" />
+          <span class="kbd-hint" aria-hidden="true">/</span>
+        </div>
+
+        <div class="view-toggle" role="group" aria-label="Library view mode">
+          <button class="view-btn active" id="mode-shelves" type="button">Shelves</button>
+          <button class="view-btn" id="mode-catalog" type="button">Catalog</button>
+        </div>
+
+        <a class="pill-link" href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <div class="shell">
-    <section class="hero">
-      <div class="reveal in-view">
-        <div class="kicker">
-          <span class="kicker-line"></span>
-          Selected Works &middot; 2026
-        </div>
-        <h1>Crafting <em>tactile</em> web experiences &amp; 3D worlds.</h1>
-        <p class="hero-copy">
-          A curated portfolio of websites, editorial brand experiences, and real-time 3D web games designed and engineered by avalet.
+  <main class="library-shell">
+    <!-- Foyer -->
+    <section class="foyer">
+      <div>
+        <div class="foyer-kicker">Ex Libris &middot; Digital Archive</div>
+        <h1>A virtual <em>library</em> of web worlds &amp; sites.</h1>
+        <p class="foyer-desc">
+          Pull any volume from the shelves to inspect its archival dossier and browse the live website directly on the reading desk.
         </p>
-        <div class="hero-actions">
-          <a class="btn-primary" href="#works">Explore Projects &darr;</a>
-          <a class="btn-ghost" href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">View GitHub Profile</a>
-        </div>
-        <div class="hero-metrics">
-          <div>
-            <div class="metric-val" id="metric-count">05</div>
-            <div class="metric-label">Live Websites</div>
-          </div>
-          <div>
-            <div class="metric-val">3D</div>
-            <div class="metric-label">Blender &amp; WebGL</div>
-          </div>
-          <div>
-            <div class="metric-val">2026</div>
-            <div class="metric-label">Active Edition</div>
-          </div>
+        <div class="shelf-filters">
+          <button class="filter-tab active" data-filter="all" type="button">All Volumes</button>
+          <button class="filter-tab" data-filter="website" type="button">Websites</button>
+          <button class="filter-tab" data-filter="game" type="button">3D &amp; Games</button>
+          <button class="filter-tab" data-filter="preview" type="button">Previews</button>
+          <span class="volume-counter" id="volume-counter">05 VOLUMES</span>
         </div>
       </div>
 
-      <div class="hero-stage-wrap reveal in-view">
-        <div class="hero-stage" id="hero-stage">
-          <div class="stage-badge" id="stage-badge">
-            <span class="stage-badge-dot" aria-hidden="true"></span>
-            <span id="stage-mode-label">Studio Render</span>
-          </div>
-          <img src="assets/hero-blender.png" alt="Obsidian and champagne gold 3D kinetic sculpture rendered in Blender Cycles" />
-          <model-viewer
-            src="assets/hero-sculpture.glb"
-            alt="Interactive 3D obsidian and gold sculpture"
-            camera-controls
-            auto-rotate
-            shadow-intensity="1"
-            exposure="1.15"
-          ></model-viewer>
-          <div class="stage-overlay">
-            <span class="stage-caption"><strong>Blender 5.3</strong> &middot; Cycles Render / GLB</span>
-            <button class="toggle-3d" id="toggle-3d" type="button" aria-pressed="false">Inspect 3D &orarr;</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span>Web Design</span><span class="dot">&bull;</span>
-      <span>Blender 3D</span><span class="dot">&bull;</span>
-      <span>Three.js &amp; WebGL</span><span class="dot">&bull;</span>
-      <span>Unity Interactive</span><span class="dot">&bull;</span>
-      <span>Canva &amp; Figma Art Direction</span><span class="dot">&bull;</span>
-      <span>Editorial UI</span><span class="dot">&bull;</span>
-      <span>Web Design</span><span class="dot">&bull;</span>
-      <span>Blender 3D</span><span class="dot">&bull;</span>
-      <span>Three.js &amp; WebGL</span><span class="dot">&bull;</span>
-      <span>Unity Interactive</span><span class="dot">&bull;</span>
-      <span>Canva &amp; Figma Art Direction</span><span class="dot">&bull;</span>
-      <span>Editorial UI</span><span class="dot">&bull;</span>
-    </div>
-  </div>
-
-  <div class="shell">
-    <section id="works">
-      <div class="section-head reveal">
-        <div>
-          <div class="kicker">
-            <span class="kicker-line"></span>
-            Index
-          </div>
-          <h2 class="section-title">Selected Works</h2>
-        </div>
-
-        <div class="controls">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input id="search" type="search" placeholder="Search works..." aria-label="Search works" />
-            <span class="search-kbd" aria-hidden="true">/</span>
-          </div>
-          <button class="filter-btn active" data-filter="all" type="button" aria-pressed="true">All</button>
-          <button class="filter-btn" data-filter="website" type="button" aria-pressed="false">Websites</button>
-          <button class="filter-btn" data-filter="game" type="button" aria-pressed="false">3D &amp; Games</button>
-          <button class="filter-btn" data-filter="preview" type="button" aria-pressed="false">Previews</button>
-        </div>
-      </div>
-
-      <main id="grid" class="works-grid" aria-live="polite"></main>
-    </section>
-
-    <section class="craft-section reveal" id="craft">
-      <div class="kicker">
-        <span class="kicker-line"></span>
-        Discipline
-      </div>
-      <h2 class="section-title">Design &amp; Production Stack</h2>
-      <div class="craft-grid">
-        <div class="craft-card">
-          <div class="craft-idx">01 / WEB DESIGN</div>
-          <h4>Editorial Interfaces</h4>
-          <p>Responsive HTML5, refined typography, fluid layouts, and fast static deployments hosted on GitHub Pages.</p>
-        </div>
-        <div class="craft-card">
-          <div class="craft-idx">02 / 3D &amp; WEBGL</div>
-          <h4>Blender &amp; Three.js</h4>
-          <p>Custom 3D assets, Cycles studio lighting, glTF/GLB exports, and browser-native interactive 3D showcases.</p>
-        </div>
-        <div class="craft-card">
-          <div class="craft-idx">03 / INTERACTIVE</div>
-          <h4>Unity &amp; Arcade Worlds</h4>
-          <p>Real-time 3D environments, stylized 2.5D web games, and playable browser experiences built for smoothness.</p>
-        </div>
-        <div class="craft-card">
-          <div class="craft-idx">04 / ART DIRECTION</div>
-          <h4>Canva &amp; Figma Systems</h4>
-          <p>Cohesive brand direction, design tokens, presentation decks, and visual storytelling paired with front-end craft.</p>
+      <div class="pedestal" id="pedestal">
+        <img src="assets/hero-blender.png" alt="Obsidian and gold library centerpiece sculpture rendered in Blender Cycles" />
+        <model-viewer
+          src="assets/hero-sculpture.glb"
+          alt="Interactive 3D library centerpiece sculpture"
+          camera-controls
+          auto-rotate
+          shadow-intensity="1"
+          exposure="1.15"
+        ></model-viewer>
+        <div class="pedestal-bar">
+          <span class="pedestal-label"><strong>Artifact 00</strong> &middot; Blender 3D Centerpiece</span>
+          <button class="pedestal-btn" id="toggle-3d" type="button">Inspect 3D &orarr;</button>
         </div>
       </div>
     </section>
 
-    <footer class="reveal">
-      <div class="footer-cta">
-        Designed &amp; built by <em>avalet</em>.
-      </div>
-      <div class="footer-meta">
-        <span id="count-label">5 live projects</span>
-        <a href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">github.com/avalet &nearr;</a>
-      </div>
+    <!-- Primary Shelves + Reading Desk View -->
+    <section class="library-stage" id="library-stage">
+      <aside class="bookcase" aria-label="Virtual Bookshelf">
+        <div class="bookcase-header">
+          <span class="bookcase-title">Stacks &amp; Editions</span>
+          <span class="bookcase-hint">Click a spine to open</span>
+        </div>
+        <div id="shelves-container"></div>
+      </aside>
+
+      <article class="reading-desk" aria-live="polite">
+        <div class="desk-header">
+          <div class="desk-meta">
+            <span class="call-badge" id="desk-call">AV-001</span>
+            <span class="desk-cat" id="desk-cat">3D &amp; Game</span>
+          </div>
+          <div class="desk-actions">
+            <button class="desk-btn active" id="desk-desktop" type="button">Desktop</button>
+            <button class="desk-btn" id="desk-mobile" type="button">Mobile</button>
+            <a class="desk-btn" id="desk-source" href="#" target="_blank" rel="noopener noreferrer">Source</a>
+            <a class="desk-btn desk-btn-primary" id="desk-launch" href="#" target="_blank" rel="noopener noreferrer">Open Full Site &nearr;</a>
+          </div>
+        </div>
+
+        <div class="desk-body">
+          <div class="desk-title-row">
+            <h2 class="desk-title" id="desk-title">San Mateu House GTA</h2>
+            <span class="desk-stack" id="desk-stack">Blender · Three.js · 3D Web Game</span>
+          </div>
+          <p class="desk-desc" id="desk-desc"></p>
+          <div class="viewport-frame" id="viewport-frame">
+            <iframe id="desk-iframe" title="Live website on the reading desk" loading="lazy"></iframe>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Alternate Card Catalog View -->
+    <section class="catalog-grid" id="catalog-grid" aria-label="Archival Card Catalog"></section>
+
+    <footer class="library-footer">
+      <span>AVALET VIRTUAL LIBRARY &middot; AUTO-INDEXED VIA GITHUB PAGES</span>
+      <a href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">github.com/avalet &nearr;</a>
     </footer>
-  </div>
-
-  <!-- Live Project Preview Modal -->
-  <div class="modal-backdrop" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
-    <div class="modal-shell">
-      <div class="modal-bar">
-        <div class="modal-title" id="modal-title"><span>LIVE PREVIEW</span><strong id="modal-name">Project</strong></div>
-        <div class="modal-controls">
-          <button class="modal-btn active" id="view-desktop" type="button">Desktop</button>
-          <button class="modal-btn" id="view-mobile" type="button">Mobile</button>
-          <a class="modal-btn" id="modal-open-new" href="#" target="_blank" rel="noopener noreferrer">Open &nearr;</a>
-          <button class="modal-btn" id="modal-close" type="button" aria-label="Close preview">Close &times;</button>
-        </div>
-      </div>
-      <div class="modal-frame-wrap" id="modal-frame-wrap">
-        <iframe id="modal-iframe" title="Live project preview" loading="lazy"></iframe>
-      </div>
-    </div>
-  </div>
+  </main>
 
   <script>
     const USERNAME = "avalet";
 
-    const curatedSites = [
+    const curatedVolumes = [
       {
+        call: "AV-001",
         repo: "san-mateu-house-gta",
         title: "San Mateu House GTA",
-        monogram: "San Mateu",
-        sub: "Blender · Three.js · 3D Web Game",
+        spine: "San Mateu GTA",
+        stack: "Blender · Three.js · 3D Web Game",
         description: "GTA-style 3D web game of 19 Carrer St Francesc (San Mateu, Spain) built from Blender & Three.js.",
         url: "https://avalet.github.io/san-mateu-house-gta/",
         category: "game",
-        theme: "theme-gta",
-        featured: true
+        binding: "bind-oxblood",
+        height: 232
       },
       {
+        call: "AV-002",
         repo: "heliniere-site",
         title: "La Hélinière",
-        monogram: "La Hélinière",
-        sub: "Hospitality · HTML5 Redesign",
+        spine: "La Hélinière",
+        stack: "Hospitality · HTML5 Redesign",
         description: "Refonte HTML5 du site du gîte La Hélinière (Villiers-Charlemagne, Mayenne).",
         url: "https://avalet.github.io/heliniere-site/",
         category: "website",
-        theme: "theme-heliniere"
+        binding: "bind-forest",
+        height: 218
       },
       {
+        call: "AV-003",
         repo: "henry-street-dash",
         title: "Henry Street Dash",
-        monogram: "Henry St.",
-        sub: "2.5D Arcade · North Dublin",
+        spine: "Henry Street",
+        stack: "2.5D Arcade · North Dublin",
         description: "A stylized 2.5D comic-arcade endless runner set on Henry Street, North Dublin.",
         url: "https://avalet.github.io/henry-street-dash/",
         category: "game",
-        theme: "theme-henry"
+        binding: "bind-plum",
+        height: 226
       },
       {
+        call: "AV-004",
         repo: "ninh-thi-hoa-portfolio",
         title: "Ninh Thi Hoa — Portfolio",
-        monogram: "Ninh Thi Hoa",
-        sub: "Personal Brand · Dublin",
+        spine: "Ninh Thi Hoa",
+        stack: "Personal Brand · Dublin",
         description: "B2B Account Management & Customer Success portfolio based in Dublin.",
         url: "https://avalet.github.io/ninh-thi-hoa-portfolio/",
         category: "website",
-        theme: "theme-portfolio"
+        binding: "bind-indigo",
+        height: 214
       },
       {
+        call: "AV-005",
         repo: "villiers-charlemagne-previews",
         title: "Villiers-Charlemagne Previews",
-        monogram: "Previews",
-        sub: "Private Staging · Showcase",
+        spine: "VC Previews",
+        stack: "Private Staging · Showcase",
         description: "Espace de prévisualisation privé.",
         url: "https://avalet.github.io/villiers-charlemagne-previews/",
         category: "preview",
-        theme: "theme-preview"
+        binding: "bind-ochre",
+        height: 204
       }
     ];
 
-    let allSites = [...curatedSites];
+    const extraBindings = ["bind-slate", "bind-indigo", "bind-forest", "bind-oxblood", "bind-ochre", "bind-plum"];
+
+    let volumes = [...curatedVolumes];
     let activeFilter = "all";
     let searchQuery = "";
+    let selectedRepo = volumes[0].repo;
 
-    const gridEl = document.getElementById("grid");
-    const countEl = document.getElementById("count-label");
-    const metricEl = document.getElementById("metric-count");
+    const shelvesContainer = document.getElementById("shelves-container");
+    const catalogGrid = document.getElementById("catalog-grid");
+    const libraryStage = document.getElementById("library-stage");
+    const volumeCounter = document.getElementById("volume-counter");
     const searchEl = document.getElementById("search");
-    const filterBtns = document.querySelectorAll(".filter-btn");
-    const heroStage = document.getElementById("hero-stage");
+    const filterTabs = document.querySelectorAll(".filter-tab");
+
+    const modeShelvesBtn = document.getElementById("mode-shelves");
+    const modeCatalogBtn = document.getElementById("mode-catalog");
+
+    const deskCall = document.getElementById("desk-call");
+    const deskCat = document.getElementById("desk-cat");
+    const deskTitle = document.getElementById("desk-title");
+    const deskStack = document.getElementById("desk-stack");
+    const deskDesc = document.getElementById("desk-desc");
+    const deskLaunch = document.getElementById("desk-launch");
+    const deskSource = document.getElementById("desk-source");
+    const deskIframe = document.getElementById("desk-iframe");
+    const viewportFrame = document.getElementById("viewport-frame");
+    const deskDesktopBtn = document.getElementById("desk-desktop");
+    const deskMobileBtn = document.getElementById("desk-mobile");
+
+    const pedestal = document.getElementById("pedestal");
     const toggle3dBtn = document.getElementById("toggle-3d");
-    const stageModeLabel = document.getElementById("stage-mode-label");
-    const scrollProgress = document.getElementById("scroll-progress");
 
-    // Modal elements
-    const modal = document.getElementById("preview-modal");
-    const modalName = document.getElementById("modal-name");
-    const modalIframe = document.getElementById("modal-iframe");
-    const modalOpenNew = document.getElementById("modal-open-new");
-    const modalFrameWrap = document.getElementById("modal-frame-wrap");
-    const viewDesktopBtn = document.getElementById("view-desktop");
-    const viewMobileBtn = document.getElementById("view-mobile");
-    const modalCloseBtn = document.getElementById("modal-close");
-
-    // Scroll progress bar
-    window.addEventListener("scroll", () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
-      scrollProgress.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-    }, { passive: true });
-
-    // 3D Stage toggle
     toggle3dBtn.addEventListener("click", () => {
-      const is3d = heroStage.classList.toggle("is-3d");
-      toggle3dBtn.setAttribute("aria-pressed", String(is3d));
+      const is3d = pedestal.classList.toggle("is-3d");
       toggle3dBtn.innerHTML = is3d ? "Studio Render &#9635;" : "Inspect 3D &orarr;";
-      stageModeLabel.textContent = is3d ? "Interactive GLB · Drag to Orbit" : "Studio Render";
-      if (is3d) {
-        heroStage.style.transform = "";
-      }
     });
 
-    // Subtle 3D perspective tilt on Hero Stage (only in Studio Render mode)
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!prefersReducedMotion) {
-      heroStage.addEventListener("mousemove", (e) => {
-        if (heroStage.classList.contains("is-3d")) return;
-        const rect = heroStage.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        heroStage.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 6}deg)`;
-      });
-      heroStage.addEventListener("mouseleave", () => {
-        heroStage.style.transform = "";
-      });
-    }
-
-    // Scroll Reveal Observer
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in-view");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-    document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
-
-    // Preview Modal functions
-    function openPreview(title, url) {
-      modalName.textContent = title;
-      modalOpenNew.href = url;
-      modalIframe.src = url;
-      modalFrameWrap.classList.remove("is-mobile");
-      viewDesktopBtn.classList.add("active");
-      viewMobileBtn.classList.remove("active");
-      modal.hidden = false;
-      requestAnimationFrame(() => modal.classList.add("open"));
-      document.body.style.overflow = "hidden";
-      modalCloseBtn.focus();
-    }
-
-    function closePreview() {
-      modal.classList.remove("open");
-      document.body.style.overflow = "";
-      setTimeout(() => {
-        modal.hidden = true;
-        modalIframe.src = "about:blank";
-      }, 240);
-    }
-
-    modalCloseBtn.addEventListener("click", closePreview);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closePreview();
-    });
-    viewDesktopBtn.addEventListener("click", () => {
-      modalFrameWrap.classList.remove("is-mobile");
-      viewDesktopBtn.classList.add("active");
-      viewMobileBtn.classList.remove("active");
-    });
-    viewMobileBtn.addEventListener("click", () => {
-      modalFrameWrap.classList.add("is-mobile");
-      viewMobileBtn.classList.add("active");
-      viewDesktopBtn.classList.remove("active");
+    deskDesktopBtn.addEventListener("click", () => {
+      viewportFrame.classList.remove("is-mobile");
+      deskDesktopBtn.classList.add("active");
+      deskMobileBtn.classList.remove("active");
     });
 
-    // Keyboard shortcuts: '/' focuses search, 'Escape' closes modal
+    deskMobileBtn.addEventListener("click", () => {
+      viewportFrame.classList.add("is-mobile");
+      deskMobileBtn.classList.add("active");
+      deskDesktopBtn.classList.remove("active");
+    });
+
+    modeShelvesBtn.addEventListener("click", () => {
+      modeShelvesBtn.classList.add("active");
+      modeCatalogBtn.classList.remove("active");
+      libraryStage.classList.remove("hidden");
+      catalogGrid.classList.remove("active");
+    });
+
+    modeCatalogBtn.addEventListener("click", () => {
+      modeCatalogBtn.classList.add("active");
+      modeShelvesBtn.classList.remove("active");
+      libraryStage.classList.add("hidden");
+      catalogGrid.classList.add("active");
+    });
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !modal.hidden) {
-        closePreview();
-      } else if (e.key === "/" && document.activeElement !== searchEl && modal.hidden) {
+      if (e.key === "/" && document.activeElement !== searchEl) {
         e.preventDefault();
         searchEl.focus();
       }
@@ -1483,93 +1152,128 @@
     }
 
     function formatRepoTitle(name) {
-      return name
-        .replace(/[-_]+/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+      return name.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     }
 
-    function bindCardInteractions() {
-      gridEl.querySelectorAll(".work-card").forEach((card) => {
-        card.addEventListener("mousemove", (e) => {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-          card.style.setProperty("--my", `${e.clientY - rect.top}px`);
-        });
+    function getFilteredVolumes() {
+      const q = searchQuery.trim().toLowerCase();
+      return volumes.filter((v) => {
+        const matchesCat = activeFilter === "all" || v.category === activeFilter;
+        const matchesQuery =
+          !q ||
+          v.title.toLowerCase().includes(q) ||
+          v.description.toLowerCase().includes(q) ||
+          v.repo.toLowerCase().includes(q) ||
+          v.call.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
       });
+    }
 
-      gridEl.querySelectorAll(".preview-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          openPreview(btn.dataset.title, btn.dataset.url);
-        });
+    function selectVolume(repo) {
+      const vol = volumes.find((v) => v.repo === repo);
+      if (!vol) return;
+      selectedRepo = vol.repo;
+
+      deskCall.textContent = vol.call;
+      deskCat.textContent = vol.category === "game" ? "3D & Game" : vol.category;
+      deskTitle.textContent = vol.title;
+      deskStack.textContent = vol.stack;
+      deskDesc.textContent = vol.description;
+      deskLaunch.href = vol.url;
+      deskSource.href = `https://github.com/${USERNAME}/${vol.repo}`;
+      if (deskIframe.src !== vol.url) {
+        deskIframe.src = vol.url;
+      }
+
+      document.querySelectorAll(".book-spine").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.repo === selectedRepo);
       });
     }
 
     function render() {
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = allSites.filter((site) => {
-        const matchesCat = activeFilter === "all" || site.category === activeFilter;
-        const matchesQuery =
-          !q ||
-          site.title.toLowerCase().includes(q) ||
-          site.description.toLowerCase().includes(q) ||
-          site.repo.toLowerCase().includes(q);
-        return matchesCat && matchesQuery;
-      });
+      const list = getFilteredVolumes();
+      volumeCounter.textContent = `${String(list.length).padStart(2, "0")} ${list.length === 1 ? "VOLUME" : "VOLUMES"}`;
 
-      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "live project" : "live projects"}`;
-      metricEl.textContent = String(allSites.length).padStart(2, "0");
-
-      if (filtered.length === 0) {
-        gridEl.innerHTML = `<div class="empty-state">No projects match your filter.</div>`;
+      if (list.length === 0) {
+        shelvesContainer.innerHTML = `<div class="empty-shelf">No volumes found on this shelf.</div>`;
+        catalogGrid.innerHTML = `<div class="empty-shelf">No matching catalog entries.</div>`;
         return;
       }
 
-      gridEl.innerHTML = filtered
-        .map((site, idx) => {
-          const num = String(idx + 1).padStart(2, "0");
-          const featuredClass = site.featured && activeFilter === "all" && !q ? " featured" : "";
-          const catLabel = site.category === "game" ? "3D & Game" : site.category;
-          return `
-            <article class="work-card${featuredClass}">
-              <div class="work-visual ${escapeHtml(site.theme || "theme-portfolio")}">
-                <div class="visual-top">
-                  <span class="work-num">${num}</span>
-                  <span class="work-tag">${escapeHtml(catLabel)}</span>
-                </div>
-                <div>
-                  <div class="visual-monogram">${escapeHtml(site.monogram || site.title)}</div>
-                  <div class="visual-sub">${escapeHtml(site.sub || site.repo)}</div>
-                </div>
-              </div>
-              <div class="work-body">
-                <div>
-                  <h3>
-                    <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
-                      ${escapeHtml(site.title)}
-                    </a>
-                  </h3>
-                  <p>${escapeHtml(site.description)}</p>
-                </div>
-                <div class="work-footer">
-                  <div class="work-footer-actions">
-                    <a class="launch-btn" href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
-                      Launch <span aria-hidden="true">&#8599;</span>
-                    </a>
-                    <button class="preview-btn" type="button" data-title="${escapeHtml(site.title)}" data-url="${escapeHtml(site.url)}">
-                      Live Preview
-                    </button>
-                  </div>
-                  <a class="src-link" href="https://github.com/${USERNAME}/${escapeHtml(site.repo)}" target="_blank" rel="noopener noreferrer">
-                    Source
-                  </a>
-                </div>
-              </div>
-            </article>
-          `;
-        })
+      if (!list.some((v) => v.repo === selectedRepo)) {
+        selectedRepo = list[0].repo;
+      }
+
+      // Split into shelves of up to 5 books each
+      const chunkSize = 5;
+      const chunks = [];
+      for (let i = 0; i < list.length; i += chunkSize) {
+        chunks.push(list.slice(i, i + chunkSize));
+      }
+
+      shelvesContainer.innerHTML = chunks
+        .map(
+          (shelf) => `
+          <div class="shelf-unit">
+            <div class="shelf-books">
+              ${shelf
+                .map(
+                  (v) => `
+                <button
+                  class="book-spine ${escapeHtml(v.binding)}${v.repo === selectedRepo ? " selected" : ""}"
+                  style="--book-h: ${v.height || 216}px;"
+                  data-repo="${escapeHtml(v.repo)}"
+                  type="button"
+                  title="${escapeHtml(v.title)}"
+                >
+                  <span class="spine-call">${escapeHtml(v.call)}</span>
+                  <span class="spine-title">${escapeHtml(v.spine || v.title)}</span>
+                  <span class="spine-dot" aria-hidden="true"></span>
+                </button>
+              `
+                )
+                .join("")}
+            </div>
+            <div class="shelf-plank" aria-hidden="true"></div>
+          </div>
+        `
+        )
         .join("");
 
-      bindCardInteractions();
+      shelvesContainer.querySelectorAll(".book-spine").forEach((btn) => {
+        btn.addEventListener("click", () => selectVolume(btn.dataset.repo));
+      });
+
+      // Render Catalog View
+      catalogGrid.innerHTML = list
+        .map(
+          (v) => `
+          <article class="index-card" data-repo="${escapeHtml(v.repo)}">
+            <div>
+              <div class="index-card-top">
+                <span>${escapeHtml(v.call)}</span>
+                <span>${escapeHtml(v.category === "game" ? "3D & Game" : v.category)}</span>
+              </div>
+              <h3 style="margin-top: 12px;">${escapeHtml(v.title)}</h3>
+              <p>${escapeHtml(v.description)}</p>
+            </div>
+            <div class="index-card-footer">
+              <span>${escapeHtml(v.stack)}</span>
+              <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Open &nearr;</a>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+
+      catalogGrid.querySelectorAll(".index-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          selectVolume(card.dataset.repo);
+          modeShelvesBtn.click();
+        });
+      });
+
+      selectVolume(selectedRepo);
     }
 
     searchEl.addEventListener("input", (e) => {
@@ -1577,27 +1281,23 @@
       render();
     });
 
-    filterBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        filterBtns.forEach((b) => {
-          b.classList.remove("active");
-          b.setAttribute("aria-pressed", "false");
-        });
-        btn.classList.add("active");
-        btn.setAttribute("aria-pressed", "true");
-        activeFilter = btn.dataset.filter;
+    filterTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        filterTabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeFilter = tab.dataset.filter;
         render();
       });
     });
 
     render();
 
-    // Auto-discover any future GitHub Pages repositories
+    // Auto-discover any future GitHub Pages repositories as new volumes
     fetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated`)
       .then((res) => (res.ok ? res.json() : []))
       .then((repos) => {
         if (!Array.isArray(repos)) return;
-        const known = new Set(allSites.map((s) => s.repo.toLowerCase()));
+        const known = new Set(volumes.map((v) => v.repo.toLowerCase()));
         let added = false;
 
         for (const repo of repos) {
@@ -1606,15 +1306,18 @@
           if (name.toLowerCase() === "index" || name.toLowerCase() === `${USERNAME}.github.io`) continue;
           if (known.has(name.toLowerCase())) continue;
 
-          allSites.push({
+          const nextIdx = volumes.length + 1;
+          volumes.push({
+            call: `AV-${String(nextIdx).padStart(3, "0")}`,
             repo: name,
             title: formatRepoTitle(name),
-            monogram: formatRepoTitle(name),
-            sub: "GitHub Pages",
-            description: repo.description || `GitHub Pages site for ${name}.`,
+            spine: formatRepoTitle(name),
+            stack: "GitHub Pages · Auto-Indexed",
+            description: repo.description || `GitHub Pages volume for ${name}.`,
             url: `https://${USERNAME}.github.io/${name}/`,
             category: "website",
-            theme: "theme-portfolio"
+            binding: extraBindings[nextIdx % extraBindings.length],
+            height: 206 + (nextIdx % 4) * 7
           });
           known.add(name.toLowerCase());
           added = true;
