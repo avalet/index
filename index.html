@@ -3,27 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>avalet — Websites &amp; Projects</title>
-  <meta name="description" content="Directory of websites, web games, and projects created by avalet." />
+  <title>AVALET — Web Design, 3D &amp; Interactive Portfolio</title>
+  <meta name="description" content="Selected web design, 3D interactive games, and digital craft by avalet." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #131823;
-      --surface-hover: #1a2130;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(125, 168, 255, 0.38);
-      --text: #eef2f8;
-      --muted: #9aa5b8;
-      --accent: #6ea8ff;
-      --accent-soft: rgba(110, 168, 255, 0.14);
-      --tag-game: #c084fc;
-      --tag-game-bg: rgba(192, 132, 252, 0.14);
-      --tag-site: #34d399;
-      --tag-site-bg: rgba(52, 211, 153, 0.14);
-      --tag-preview: #fbbf24;
-      --tag-preview-bg: rgba(251, 191, 36, 0.14);
-      --radius: 16px;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --bg: #08090c;
+      --bg-elevated: #0f1117;
+      --bg-card: #12151d;
+      --bg-card-hover: #171b26;
+      --ink: #f4f1ea;
+      --ink-muted: #989fb0;
+      --ink-dim: #666d7e;
+      --gold: #d8b982;
+      --gold-soft: rgba(216, 185, 130, 0.14);
+      --gold-border: rgba(216, 185, 130, 0.36);
+      --cobalt: #6ea8ff;
+      --line: rgba(244, 241, 234, 0.09);
+      --line-strong: rgba(244, 241, 234, 0.18);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     }
 
     * {
@@ -32,66 +37,344 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background:
-        radial-gradient(900px 500px at 15% -10%, rgba(110, 168, 255, 0.14), transparent 60%),
-        radial-gradient(700px 450px at 90% 0%, rgba(192, 132, 252, 0.10), transparent 55%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
       line-height: 1.55;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 56px 24px 72px;
+    /* Subtle ambient studio glow */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(800px 500px at 80% 10%, rgba(216, 185, 130, 0.08), transparent 60%),
+        radial-gradient(700px 500px at 10% 35%, rgba(110, 168, 255, 0.07), transparent 60%);
     }
 
-    header {
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Navigation */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 14px rgba(216, 185, 130, 0.7);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      color: var(--gold) !important;
+      background: var(--gold-soft);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .nav-pill:hover {
+      background: rgba(216, 185, 130, 0.22);
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 48px;
+      align-items: center;
+      padding: 64px 0 72px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 22px;
+    }
+
+    .kicker-line {
+      width: 28px;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.65;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 5.8vw, 5.1rem);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--gold);
+      font-weight: 400;
+    }
+
+    .hero-copy {
+      color: var(--ink-muted);
+      font-size: 1.05rem;
+      max-width: 48ch;
+      margin-bottom: 34px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--gold-border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .hero-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+
+    .metric-val {
+      font-family: var(--serif);
+      font-size: 1.9rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .metric-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-dim);
+      margin-top: 6px;
+    }
+
+    /* Blender 3D Hero Stage */
+    .hero-stage {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      aspect-ratio: 4 / 3;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease;
+    }
+
+    .hero-stage img,
+    .hero-stage model-viewer {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-stage model-viewer {
+      display: none;
+      background: radial-gradient(circle at 50% 45%, #192030, #08090c);
+    }
+
+    .hero-stage.is-3d img {
+      display: none;
+    }
+
+    .hero-stage.is-3d model-viewer {
+      display: block;
+    }
+
+    .stage-overlay {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(8, 9, 12, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stage-caption {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .stage-caption strong {
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .toggle-3d {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .toggle-3d:hover {
+      background: var(--gold);
+      color: var(--bg);
+    }
+
+    /* Marquee Strip */
+    .marquee {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 0;
+      overflow: hidden;
+      margin-bottom: 72px;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 36px;
+      width: max-content;
+      animation: scroll-left 28s linear infinite;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+
+    .marquee-track span.dot {
+      color: var(--gold);
+    }
+
+    @keyframes scroll-left {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Section Header */
+    .section-head {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
       gap: 20px;
-      margin-bottom: 36px;
+      margin-bottom: 32px;
     }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-
-    .eyebrow::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-    }
-
-    h1 {
-      font-size: clamp(2rem, 4vw, 2.75rem);
-      font-weight: 750;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      margin-top: 10px;
-      font-size: 1.02rem;
-      max-width: 56ch;
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 3.6vw, 3rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
     }
 
     .controls {
@@ -99,256 +382,506 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      margin-bottom: 28px;
     }
 
-    .search-wrap {
+    .search-box {
       position: relative;
-      flex: 1 1 240px;
-      max-width: 340px;
     }
 
-    .search-wrap svg {
+    .search-box input {
+      width: 220px;
+      padding: 9px 14px 9px 36px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s, width 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--gold-border);
+      width: 250px;
+    }
+
+    .search-box svg {
       position: absolute;
-      left: 14px;
+      left: 13px;
       top: 50%;
       transform: translateY(-50%);
-      width: 16px;
-      height: 16px;
-      color: var(--muted);
-      pointer-events: none;
-    }
-
-    #search {
-      width: 100%;
-      padding: 10px 14px 10px 40px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    #search::placeholder {
-      color: var(--muted);
-    }
-
-    #search:focus {
-      border-color: var(--border-hover);
-      background: var(--surface-hover);
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      width: 14px;
+      height: 14px;
+      color: var(--ink-dim);
     }
 
     .filter-btn {
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 0.85rem;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.18s;
     }
 
     .filter-btn:hover {
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.18);
+      color: var(--ink);
+      border-color: var(--line-strong);
     }
 
     .filter-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: rgba(110, 168, 255, 0.4);
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
     }
 
-    .grid {
+    /* Portfolio Grid */
+    .works-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 22px;
+      margin-bottom: 84px;
     }
 
-    .card {
+    .work-card {
+      grid-column: span 6;
       display: flex;
       flex-direction: column;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .work-card.featured {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+
+    .work-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .work-visual {
       position: relative;
+      min-height: 220px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
     }
 
-    .card:hover {
-      transform: translateY(-3px);
-      background: var(--surface-hover);
-      border-color: var(--border-hover);
-      box-shadow: var(--shadow);
+    .work-card.featured .work-visual {
+      min-height: 300px;
+      border-bottom: none;
+      border-right: 1px solid var(--line);
     }
 
-    .card-top {
+    .work-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.08), transparent 55%);
+      pointer-events: none;
+    }
+
+    /* Art-directed per-project visual themes */
+    .theme-heliniere {
+      background: linear-gradient(135deg, #1b241e 0%, #0e1310 55%, #272219 100%);
+    }
+    .theme-henry {
+      background: linear-gradient(135deg, #271532 0%, #111322 55%, #2b1d12 100%);
+    }
+    .theme-portfolio {
+      background: linear-gradient(135deg, #121c2b 0%, #0d1018 55%, #221d18 100%);
+    }
+    .theme-gta {
+      background: linear-gradient(135deg, #2b1a14 0%, #13111a 55%, #15252b 100%);
+    }
+    .theme-preview {
+      background: linear-gradient(135deg, #1f1b13 0%, #101116 55%, #1a1d26 100%);
+    }
+
+    .visual-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
     }
 
-    .badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
+    .work-num {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .work-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
       text-transform: uppercase;
+      letter-spacing: 0.08em;
       padding: 4px 10px;
       border-radius: 999px;
+      background: rgba(8, 9, 12, 0.55);
+      border: 1px solid rgba(244, 241, 234, 0.14);
+      color: var(--ink);
     }
 
-    .badge.website {
-      color: var(--tag-site);
-      background: var(--tag-site-bg);
+    .visual-monogram {
+      position: relative;
+      z-index: 1;
+      font-family: var(--serif);
+      font-size: clamp(2.1rem, 3.2vw, 3.2rem);
+      font-style: italic;
+      color: rgba(244, 241, 234, 0.88);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-top: 36px;
     }
 
-    .badge.game {
-      color: var(--tag-game);
-      background: var(--tag-game-bg);
+    .visual-sub {
+      position: relative;
+      z-index: 1;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: rgba(244, 241, 234, 0.52);
+      margin-top: 8px;
     }
 
-    .badge.preview {
-      color: var(--tag-preview);
-      background: var(--tag-preview-bg);
+    .work-body {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
     }
 
-    .card h2 {
-      font-size: 1.18rem;
-      font-weight: 680;
-      letter-spacing: -0.015em;
-      margin-bottom: 8px;
+    .work-body h3 {
+      font-family: var(--serif);
+      font-size: 1.7rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      line-height: 1.15;
     }
 
-    .card h2 a {
+    .work-body h3 a {
       color: inherit;
       text-decoration: none;
     }
 
-    .card h2 a:hover {
-      color: var(--accent);
+    .work-body h3 a:hover {
+      color: var(--gold);
     }
 
-    .card p {
-      color: var(--muted);
+    .work-body p {
+      color: var(--ink-muted);
       font-size: 0.93rem;
-      flex: 1;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
-    .card-actions {
+    .work-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
     }
 
-    .visit-link {
+    .launch-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      color: var(--accent);
-      font-size: 0.9rem;
+      gap: 7px;
+      color: var(--gold);
       font-weight: 600;
+      font-size: 0.88rem;
       text-decoration: none;
     }
 
-    .visit-link:hover {
+    .launch-btn:hover {
       text-decoration: underline;
     }
 
-    .repo-link {
-      color: var(--muted);
-      font-size: 0.82rem;
+    .src-link {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--ink-dim);
       text-decoration: none;
       transition: color 0.15s;
     }
 
-    .repo-link:hover {
-      color: var(--text);
+    .src-link:hover {
+      color: var(--ink);
+    }
+
+    /* Craft / Stack Section */
+    .craft-section {
+      padding: 64px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .craft-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 28px;
+    }
+
+    .craft-card {
+      padding: 26px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--line);
+    }
+
+    .craft-idx {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .craft-card h4 {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .craft-card p {
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Footer */
+    footer {
+      padding: 56px 0 44px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .footer-cta {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 500;
+      line-height: 1.05;
+    }
+
+    .footer-cta em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .footer-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--ink-dim);
+    }
+
+    .footer-meta a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .footer-meta a:hover {
+      color: var(--gold);
     }
 
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 48px 20px;
-      color: var(--muted);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
+      padding: 56px 20px;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-lg);
+      color: var(--ink-muted);
     }
 
-    footer {
-      margin-top: 52px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    footer a {
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    footer a:hover {
-      color: var(--accent);
+    @media (max-width: 920px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 40px 0 52px;
+      }
+      .work-card,
+      .work-card.featured {
+        grid-column: span 12;
+        display: flex;
+        flex-direction: column;
+      }
+      .work-card.featured .work-visual {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .craft-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-meta {
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <div class="shell">
+    <nav>
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        AVALET
+      </a>
+      <div class="nav-links">
+        <a href="#works">Selected Works</a>
+        <a href="#craft">Craft &amp; Tools</a>
+        <a class="nav-pill" href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+      </div>
+    </nav>
+
+    <section class="hero">
       <div>
-        <div class="eyebrow">avalet.github.io</div>
-        <h1>Websites &amp; Projects</h1>
-        <p class="subtitle">
-          A directory of all the websites, portfolios, previews, and interactive web games I've created on GitHub Pages.
+        <div class="kicker">
+          <span class="kicker-line"></span>
+          Selected Works &middot; 2026
+        </div>
+        <h1>Crafting <em>tactile</em> web experiences &amp; 3D worlds.</h1>
+        <p class="hero-copy">
+          A curated portfolio of websites, editorial brand experiences, and real-time 3D web games designed and engineered by avalet.
         </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#works">Explore Projects &darr;</a>
+          <a class="btn-ghost" href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">View GitHub Profile</a>
+        </div>
+        <div class="hero-metrics">
+          <div>
+            <div class="metric-val" id="metric-count">05</div>
+            <div class="metric-label">Live Websites</div>
+          </div>
+          <div>
+            <div class="metric-val">3D</div>
+            <div class="metric-label">Blender &amp; WebGL</div>
+          </div>
+          <div>
+            <div class="metric-val">2026</div>
+            <div class="metric-label">Active Edition</div>
+          </div>
+        </div>
       </div>
-    </header>
 
-    <div class="controls">
-      <div class="search-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input id="search" type="search" placeholder="Filter websites..." aria-label="Filter websites" />
+      <div class="hero-stage" id="hero-stage">
+        <img src="assets/hero-blender.png" alt="Obsidian and champagne gold 3D kinetic sculpture rendered in Blender Cycles" />
+        <model-viewer
+          src="assets/hero-sculpture.glb"
+          alt="Interactive 3D obsidian and gold sculpture"
+          camera-controls
+          auto-rotate
+          shadow-intensity="1"
+          exposure="1.15"
+        ></model-viewer>
+        <div class="stage-overlay">
+          <span class="stage-caption"><strong>Blender 5.3</strong> &middot; Cycles Render / GLB</span>
+          <button class="toggle-3d" id="toggle-3d" type="button">Inspect 3D &orarr;</button>
+        </div>
       </div>
+    </section>
+  </div>
 
-      <div class="filter-group" role="tablist" aria-label="Filter by category">
-        <button class="filter-btn active" data-filter="all" type="button">All</button>
-        <button class="filter-btn" data-filter="website" type="button">Websites</button>
-        <button class="filter-btn" data-filter="game" type="button">Games</button>
-        <button class="filter-btn" data-filter="preview" type="button">Previews</button>
-      </div>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Web Design</span><span class="dot">&bull;</span>
+      <span>Blender 3D</span><span class="dot">&bull;</span>
+      <span>Three.js &amp; WebGL</span><span class="dot">&bull;</span>
+      <span>Canva Art Direction</span><span class="dot">&bull;</span>
+      <span>Interactive Games</span><span class="dot">&bull;</span>
+      <span>Editorial UI</span><span class="dot">&bull;</span>
+      <span>Web Design</span><span class="dot">&bull;</span>
+      <span>Blender 3D</span><span class="dot">&bull;</span>
+      <span>Three.js &amp; WebGL</span><span class="dot">&bull;</span>
+      <span>Canva Art Direction</span><span class="dot">&bull;</span>
+      <span>Interactive Games</span><span class="dot">&bull;</span>
+      <span>Editorial UI</span><span class="dot">&bull;</span>
     </div>
+  </div>
 
-    <main id="grid" class="grid" aria-live="polite"></main>
+  <div class="shell">
+    <section id="works">
+      <div class="section-head">
+        <div>
+          <div class="kicker">
+            <span class="kicker-line"></span>
+            Index
+          </div>
+          <h2 class="section-title">Selected Works</h2>
+        </div>
+
+        <div class="controls">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="search" type="search" placeholder="Search works..." aria-label="Search works" />
+          </div>
+          <button class="filter-btn active" data-filter="all" type="button">All</button>
+          <button class="filter-btn" data-filter="website" type="button">Websites</button>
+          <button class="filter-btn" data-filter="game" type="button">3D &amp; Games</button>
+          <button class="filter-btn" data-filter="preview" type="button">Previews</button>
+        </div>
+      </div>
+
+      <main id="grid" class="works-grid" aria-live="polite"></main>
+    </section>
+
+    <section class="craft-section" id="craft">
+      <div class="kicker">
+        <span class="kicker-line"></span>
+        Discipline
+      </div>
+      <h2 class="section-title">Design &amp; Production Stack</h2>
+      <div class="craft-grid">
+        <div class="craft-card">
+          <div class="craft-idx">01 / WEB DESIGN</div>
+          <h4>Editorial Interfaces</h4>
+          <p>Responsive HTML5, refined typography, fluid layouts, and fast static deployments hosted on GitHub Pages.</p>
+        </div>
+        <div class="craft-card">
+          <div class="craft-idx">02 / 3D &amp; INTERACTIVE</div>
+          <h4>Blender &amp; Real-Time 3D</h4>
+          <p>Custom 3D assets, Cycles studio lighting, glTF/GLB exports, and browser-native Three.js &amp; arcade web games.</p>
+        </div>
+        <div class="craft-card">
+          <div class="craft-idx">03 / ART DIRECTION</div>
+          <h4>Visual Systems &amp; Canva</h4>
+          <p>Cohesive brand direction, presentation decks, and visual storytelling paired with interactive front-end craft.</p>
+        </div>
+      </div>
+    </section>
 
     <footer>
-      <span id="count-label">5 websites</span>
-      <a href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">github.com/avalet &rarr;</a>
+      <div class="footer-cta">
+        Designed &amp; built by <em>avalet</em>.
+      </div>
+      <div class="footer-meta">
+        <span id="count-label">5 live projects</span>
+        <a href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">github.com/avalet &nearr;</a>
+      </div>
     </footer>
   </div>
 
@@ -357,39 +890,55 @@
 
     const curatedSites = [
       {
+        repo: "san-mateu-house-gta",
+        title: "San Mateu House GTA",
+        monogram: "San Mateu",
+        sub: "Blender · Three.js · 3D Web Game",
+        description: "GTA-style 3D web game of 19 Carrer St Francesc (San Mateu, Spain) built from Blender & Three.js.",
+        url: "https://avalet.github.io/san-mateu-house-gta/",
+        category: "game",
+        theme: "theme-gta",
+        featured: true
+      },
+      {
         repo: "heliniere-site",
         title: "La Hélinière",
+        monogram: "La Hélinière",
+        sub: "Hospitality · HTML5 Redesign",
         description: "Refonte HTML5 du site du gîte La Hélinière (Villiers-Charlemagne, Mayenne).",
         url: "https://avalet.github.io/heliniere-site/",
-        category: "website"
+        category: "website",
+        theme: "theme-heliniere"
       },
       {
         repo: "henry-street-dash",
         title: "Henry Street Dash",
+        monogram: "Henry St.",
+        sub: "2.5D Arcade · North Dublin",
         description: "A stylized 2.5D comic-arcade endless runner set on Henry Street, North Dublin.",
         url: "https://avalet.github.io/henry-street-dash/",
-        category: "game"
+        category: "game",
+        theme: "theme-henry"
       },
       {
         repo: "ninh-thi-hoa-portfolio",
         title: "Ninh Thi Hoa — Portfolio",
+        monogram: "Ninh Thi Hoa",
+        sub: "Personal Brand · Dublin",
         description: "B2B Account Management & Customer Success portfolio based in Dublin.",
         url: "https://avalet.github.io/ninh-thi-hoa-portfolio/",
-        category: "website"
-      },
-      {
-        repo: "san-mateu-house-gta",
-        title: "San Mateu House GTA",
-        description: "GTA-style 3D web game of 19 Carrer St Francesc (San Mateu, Spain) built with Blender & Three.js.",
-        url: "https://avalet.github.io/san-mateu-house-gta/",
-        category: "game"
+        category: "website",
+        theme: "theme-portfolio"
       },
       {
         repo: "villiers-charlemagne-previews",
         title: "Villiers-Charlemagne Previews",
+        monogram: "Previews",
+        sub: "Private Staging · Showcase",
         description: "Espace de prévisualisation privé.",
         url: "https://avalet.github.io/villiers-charlemagne-previews/",
-        category: "preview"
+        category: "preview",
+        theme: "theme-preview"
       }
     ];
 
@@ -399,8 +948,16 @@
 
     const gridEl = document.getElementById("grid");
     const countEl = document.getElementById("count-label");
+    const metricEl = document.getElementById("metric-count");
     const searchEl = document.getElementById("search");
     const filterBtns = document.querySelectorAll(".filter-btn");
+    const heroStage = document.getElementById("hero-stage");
+    const toggle3dBtn = document.getElementById("toggle-3d");
+
+    toggle3dBtn.addEventListener("click", () => {
+      const is3d = heroStage.classList.toggle("is-3d");
+      toggle3dBtn.innerHTML = is3d ? "Studio Render &#9635;" : "Inspect 3D &orarr;";
+    });
 
     function escapeHtml(str) {
       return String(str)
@@ -428,38 +985,52 @@
         return matchesCat && matchesQuery;
       });
 
-      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "website" : "websites"}`;
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "live project" : "live projects"}`;
+      metricEl.textContent = String(allSites.length).padStart(2, "0");
 
       if (filtered.length === 0) {
-        gridEl.innerHTML = `<div class="empty-state">No websites match your filter.</div>`;
+        gridEl.innerHTML = `<div class="empty-state">No projects match your filter.</div>`;
         return;
       }
 
       gridEl.innerHTML = filtered
-        .map(
-          (site) => `
-          <article class="card">
-            <div class="card-top">
-              <span class="badge ${escapeHtml(site.category)}">${escapeHtml(site.category)}</span>
-            </div>
-            <h2>
-              <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
-                ${escapeHtml(site.title)}
-              </a>
-            </h2>
-            <p>${escapeHtml(site.description)}</p>
-            <div class="card-actions">
-              <a class="visit-link" href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
-                Open website
-                <span aria-hidden="true">&#8599;</span>
-              </a>
-              <a class="repo-link" href="https://github.com/${USERNAME}/${escapeHtml(site.repo)}" target="_blank" rel="noopener noreferrer">
-                Source
-              </a>
-            </div>
-          </article>
-        `
-        )
+        .map((site, idx) => {
+          const num = String(idx + 1).padStart(2, "0");
+          const featuredClass = site.featured && activeFilter === "all" && !q ? " featured" : "";
+          const catLabel = site.category === "game" ? "3D & Game" : site.category;
+          return `
+            <article class="work-card${featuredClass}">
+              <div class="work-visual ${escapeHtml(site.theme || "theme-portfolio")}">
+                <div class="visual-top">
+                  <span class="work-num">${num}</span>
+                  <span class="work-tag">${escapeHtml(catLabel)}</span>
+                </div>
+                <div>
+                  <div class="visual-monogram">${escapeHtml(site.monogram || site.title)}</div>
+                  <div class="visual-sub">${escapeHtml(site.sub || site.repo)}</div>
+                </div>
+              </div>
+              <div class="work-body">
+                <div>
+                  <h3>
+                    <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
+                      ${escapeHtml(site.title)}
+                    </a>
+                  </h3>
+                  <p>${escapeHtml(site.description)}</p>
+                </div>
+                <div class="work-footer">
+                  <a class="launch-btn" href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
+                    Launch Project <span aria-hidden="true">&#8599;</span>
+                  </a>
+                  <a class="src-link" href="https://github.com/${USERNAME}/${escapeHtml(site.repo)}" target="_blank" rel="noopener noreferrer">
+                    Source
+                  </a>
+                </div>
+              </div>
+            </article>
+          `;
+        })
         .join("");
     }
 
@@ -479,7 +1050,7 @@
 
     render();
 
-    // Automatically discover any new GitHub Pages repositories added in the future
+    // Auto-discover any future GitHub Pages repositories
     fetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated`)
       .then((res) => (res.ok ? res.json() : []))
       .then((repos) => {
@@ -496,9 +1067,12 @@
           allSites.push({
             repo: name,
             title: formatRepoTitle(name),
+            monogram: formatRepoTitle(name),
+            sub: "GitHub Pages",
             description: repo.description || `GitHub Pages site for ${name}.`,
             url: `https://${USERNAME}.github.io/${name}/`,
-            category: "website"
+            category: "website",
+            theme: "theme-portfolio"
           });
           known.add(name.toLowerCase());
           added = true;
@@ -506,9 +1080,7 @@
 
         if (added) render();
       })
-      .catch(() => {
-        // Offline or rate-limited: curated list is already rendered
-      });
+      .catch(() => {});
   </script>
 </body>
 </html>
