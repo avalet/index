@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>avalet — Websites &amp; Projects</title>
+  <meta name="description" content="Directory of websites, web games, and projects created by avalet." />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-hover: #1a2130;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(125, 168, 255, 0.38);
+      --text: #eef2f8;
+      --muted: #9aa5b8;
+      --accent: #6ea8ff;
+      --accent-soft: rgba(110, 168, 255, 0.14);
+      --tag-game: #c084fc;
+      --tag-game-bg: rgba(192, 132, 252, 0.14);
+      --tag-site: #34d399;
+      --tag-site-bg: rgba(52, 211, 153, 0.14);
+      --tag-preview: #fbbf24;
+      --tag-preview-bg: rgba(251, 191, 36, 0.14);
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(110, 168, 255, 0.14), transparent 60%),
+        radial-gradient(700px 450px at 90% 0%, rgba(192, 132, 252, 0.10), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 56px 24px 72px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: 1.02rem;
+      max-width: 56ch;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      max-width: 340px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #search {
+      width: 100%;
+      padding: 10px 14px 10px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    #search::placeholder {
+      color: var(--muted);
+    }
+
+    #search:focus {
+      border-color: var(--border-hover);
+      background: var(--surface-hover);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(110, 168, 255, 0.4);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      background: var(--surface-hover);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge.website {
+      color: var(--tag-site);
+      background: var(--tag-site-bg);
+    }
+
+    .badge.game {
+      color: var(--tag-game);
+      background: var(--tag-game-bg);
+    }
+
+    .badge.preview {
+      color: var(--tag-preview);
+      background: var(--tag-preview-bg);
+    }
+
+    .card h2 {
+      font-size: 1.18rem;
+      font-weight: 680;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+    }
+
+    .card h2 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .card h2 a:hover {
+      color: var(--accent);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+      flex: 1;
+      margin-bottom: 20px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .visit-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .visit-link:hover {
+      text-decoration: underline;
+    }
+
+    .repo-link {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .repo-link:hover {
+      color: var(--text);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    footer {
+      margin-top: 52px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="eyebrow">avalet.github.io</div>
+        <h1>Websites &amp; Projects</h1>
+        <p class="subtitle">
+          A directory of all the websites, portfolios, previews, and interactive web games I've created on GitHub Pages.
+        </p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="search" type="search" placeholder="Filter websites..." aria-label="Filter websites" />
+      </div>
+
+      <div class="filter-group" role="tablist" aria-label="Filter by category">
+        <button class="filter-btn active" data-filter="all" type="button">All</button>
+        <button class="filter-btn" data-filter="website" type="button">Websites</button>
+        <button class="filter-btn" data-filter="game" type="button">Games</button>
+        <button class="filter-btn" data-filter="preview" type="button">Previews</button>
+      </div>
+    </div>
+
+    <main id="grid" class="grid" aria-live="polite"></main>
+
+    <footer>
+      <span id="count-label">5 websites</span>
+      <a href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">github.com/avalet &rarr;</a>
+    </footer>
+  </div>
+
+  <script>
+    const USERNAME = "avalet";
+
+    const curatedSites = [
+      {
+        repo: "heliniere-site",
+        title: "La Hélinière",
+        description: "Refonte HTML5 du site du gîte La Hélinière (Villiers-Charlemagne, Mayenne).",
+        url: "https://avalet.github.io/heliniere-site/",
+        category: "website"
+      },
+      {
+        repo: "henry-street-dash",
+        title: "Henry Street Dash",
+        description: "A stylized 2.5D comic-arcade endless runner set on Henry Street, North Dublin.",
+        url: "https://avalet.github.io/henry-street-dash/",
+        category: "game"
+      },
+      {
+        repo: "ninh-thi-hoa-portfolio",
+        title: "Ninh Thi Hoa — Portfolio",
+        description: "B2B Account Management & Customer Success portfolio based in Dublin.",
+        url: "https://avalet.github.io/ninh-thi-hoa-portfolio/",
+        category: "website"
+      },
+      {
+        repo: "san-mateu-house-gta",
+        title: "San Mateu House GTA",
+        description: "GTA-style 3D web game of 19 Carrer St Francesc (San Mateu, Spain) built with Blender & Three.js.",
+        url: "https://avalet.github.io/san-mateu-house-gta/",
+        category: "game"
+      },
+      {
+        repo: "villiers-charlemagne-previews",
+        title: "Villiers-Charlemagne Previews",
+        description: "Espace de prévisualisation privé.",
+        url: "https://avalet.github.io/villiers-charlemagne-previews/",
+        category: "preview"
+      }
+    ];
+
+    let allSites = [...curatedSites];
+    let activeFilter = "all";
+    let searchQuery = "";
+
+    const gridEl = document.getElementById("grid");
+    const countEl = document.getElementById("count-label");
+    const searchEl = document.getElementById("search");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatRepoTitle(name) {
+      return name
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function render() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = allSites.filter((site) => {
+        const matchesCat = activeFilter === "all" || site.category === activeFilter;
+        const matchesQuery =
+          !q ||
+          site.title.toLowerCase().includes(q) ||
+          site.description.toLowerCase().includes(q) ||
+          site.repo.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "website" : "websites"}`;
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `<div class="empty-state">No websites match your filter.</div>`;
+        return;
+      }
+
+      gridEl.innerHTML = filtered
+        .map(
+          (site) => `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge ${escapeHtml(site.category)}">${escapeHtml(site.category)}</span>
+            </div>
+            <h2>
+              <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
+                ${escapeHtml(site.title)}
+              </a>
+            </h2>
+            <p>${escapeHtml(site.description)}</p>
+            <div class="card-actions">
+              <a class="visit-link" href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
+                Open website
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+              <a class="repo-link" href="https://github.com/${USERNAME}/${escapeHtml(site.repo)}" target="_blank" rel="noopener noreferrer">
+                Source
+              </a>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    searchEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    render();
+
+    // Automatically discover any new GitHub Pages repositories added in the future
+    fetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((repos) => {
+        if (!Array.isArray(repos)) return;
+        const known = new Set(allSites.map((s) => s.repo.toLowerCase()));
+        let added = false;
+
+        for (const repo of repos) {
+          const name = repo.name || "";
+          if (!repo.has_pages) continue;
+          if (name.toLowerCase() === "index" || name.toLowerCase() === `${USERNAME}.github.io`) continue;
+          if (known.has(name.toLowerCase())) continue;
+
+          allSites.push({
+            repo: name,
+            title: formatRepoTitle(name),
+            description: repo.description || `GitHub Pages site for ${name}.`,
+            url: `https://${USERNAME}.github.io/${name}/`,
+            category: "website"
+          });
+          known.add(name.toLowerCase());
+          added = true;
+        }
+
+        if (added) render();
+      })
+      .catch(() => {
+        // Offline or rate-limited: curated list is already rendered
+      });
+  </script>
+</body>
+</html>
