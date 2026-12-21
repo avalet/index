@@ -3,1145 +3,467 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AVALET — The Virtual Library</title>
-  <meta name="description" content="A virtual library and archival reading room of websites, 3D worlds, and interactive works by avalet." />
-  <meta name="theme-color" content="#0c0a08" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <title>AVALET</title>
+  <meta name="theme-color" content="#050609" />
   <style>
     :root {
-      --bg: #0c0a08;
-      --bg-wood: #16120e;
-      --bg-shelf: #1d1712;
-      --bg-desk: #13100d;
-      --paper: #f3eadb;
-      --paper-muted: #cfc3af;
-      --ink: #f5efe4;
-      --ink-muted: #a69b8a;
-      --ink-dim: #73695b;
-      --brass: #d5b06e;
-      --brass-bright: #ebd09b;
-      --brass-soft: rgba(213, 176, 110, 0.14);
-      --brass-border: rgba(213, 176, 110, 0.36);
-      --line: rgba(243, 234, 219, 0.09);
-      --line-strong: rgba(243, 234, 219, 0.18);
-      --serif: "Cormorant Garamond", Georgia, serif;
-      --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #050609;
+      --accent: 120, 175, 255;
+      --accent-2: 215, 180, 125;
+      --glass-bg: rgba(255, 255, 255, 0.055);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.34);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: var(--sans);
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       background: var(--bg);
-      color: var(--ink);
-      line-height: 1.55;
-      min-height: 100vh;
-      overflow-x: hidden;
+      color: #f5f7fa;
+      font-family: var(--font);
       -webkit-font-smoothing: antialiased;
+      cursor: none;
     }
 
-    ::selection {
-      background: rgba(213, 176, 110, 0.3);
-      color: var(--ink);
-    }
-
-    /* Warm library lamp ambiance + paper grain */
-    .library-ambiance {
+    /* Dynamic iOS-style ambient aurora backdrop */
+    .aurora {
       position: fixed;
-      inset: 0;
-      pointer-events: none;
+      inset: -20%;
       z-index: 0;
+      pointer-events: none;
       background:
-        radial-gradient(950px 520px at 50% -8%, rgba(213, 176, 110, 0.14), transparent 62%),
-        radial-gradient(680px 500px at 12% 70%, rgba(164, 92, 54, 0.08), transparent 65%),
-        radial-gradient(720px 520px at 88% 65%, rgba(74, 108, 148, 0.08), transparent 65%);
+        radial-gradient(60vmax 50vmax at 32% 38%, rgba(var(--accent), 0.22), transparent 62%),
+        radial-gradient(55vmax 45vmax at 72% 62%, rgba(var(--accent-2), 0.16), transparent 64%),
+        radial-gradient(40vmax 40vmax at 50% 50%, rgba(255, 255, 255, 0.03), transparent 70%);
+      filter: blur(48px);
+      transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
-    .grain {
+    /* Subtle iOS optical vignette & micro-grain */
+    .vignette {
       position: fixed;
       inset: 0;
-      pointer-events: none;
       z-index: 1;
-      opacity: 0.038;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(3, 4, 7, 0.78) 100%);
     }
 
-    /* Top Archival Header */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(12, 10, 8, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--line);
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    .topbar-inner {
-      max-width: 1340px;
-      margin: 0 auto;
-      padding: 16px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
+    /* Subtle floor reflection halo */
+    .stage-floor {
+      position: fixed;
+      left: 50%;
+      bottom: 8vh;
+      width: min(820px, 86vw);
+      height: 180px;
+      transform: translateX(-50%) rotateX(78deg);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(var(--accent), 0.26), transparent 70%);
+      filter: blur(36px);
+      z-index: 2;
+      pointer-events: none;
+      transition: background 0.8s ease;
     }
 
-    .ex-libris {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--ink);
-    }
-
-    .crest {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid var(--brass-border);
-      background: linear-gradient(145deg, rgba(213, 176, 110, 0.18), rgba(213, 176, 110, 0.04));
+    /* 3D Weapon-Selector Carousel Stage */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
       display: grid;
       place-items: center;
-      font-family: var(--serif);
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--brass);
-      box-shadow: 0 0 18px rgba(213, 176, 110, 0.16);
+      perspective: 1650px;
+      perspective-origin: 50% 48%;
+      touch-action: pan-y;
     }
 
-    .ex-libris-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-    }
-
-    .ex-libris-title {
-      font-family: var(--serif);
-      font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .ex-libris-sub {
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--brass);
-    }
-
-    .topbar-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .catalog-search {
+    .carousel-ring {
       position: relative;
-    }
-
-    .catalog-search input {
-      width: 230px;
-      padding: 8px 34px 8px 34px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--ink);
-      font-size: 0.84rem;
-      outline: none;
-      transition: border-color 0.2s, width 0.25s var(--ease);
-    }
-
-    .catalog-search input:focus {
-      border-color: var(--brass-border);
-      width: 265px;
-    }
-
-    .catalog-search svg {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 14px;
-      height: 14px;
-      color: var(--ink-dim);
-      pointer-events: none;
-    }
-
-    .kbd-hint {
-      position: absolute;
-      right: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      color: var(--ink-dim);
-      border: 1px solid var(--line-strong);
-      border-radius: 4px;
-      padding: 1px 5px;
-      pointer-events: none;
-    }
-
-    .view-toggle {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .view-btn {
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .view-btn.active {
-      background: var(--brass);
-      color: var(--bg);
-      font-weight: 600;
-    }
-
-    .pill-link {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--brass-border);
-      background: var(--brass-soft);
-      color: var(--brass);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      text-decoration: none;
-      transition: all 0.2s;
-    }
-
-    .pill-link:hover {
-      background: var(--brass);
-      color: var(--bg);
-    }
-
-    /* Main Container */
-    .library-shell {
-      position: relative;
-      z-index: 2;
-      max-width: 1340px;
-      margin: 0 auto;
-      padding: 36px 28px 72px;
-    }
-
-    /* Foyer Banner */
-    .foyer {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 36px;
-      align-items: center;
-      padding-bottom: 36px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 36px;
-    }
-
-    .foyer-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--brass);
-      margin-bottom: 14px;
-    }
-
-    .foyer-kicker::before {
-      content: "";
-      width: 24px;
+      width: 1px;
       height: 1px;
-      background: var(--brass);
+      transform-style: preserve-3d;
+      will-change: transform;
     }
 
-    .foyer h1 {
-      font-family: var(--serif);
-      font-size: clamp(2.6rem, 4.8vw, 4.3rem);
-      font-weight: 500;
-      line-height: 0.98;
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
+    /* Individual 3D Glass Site Card */
+    .site-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(290px, 34vw, 490px);
+      aspect-ratio: 16 / 10.5;
+      margin-left: calc(clamp(290px, 34vw, 490px) * -0.5);
+      margin-top: calc(clamp(290px, 34vw, 490px) * -0.34);
+      border-radius: 28px;
+      transform-style: preserve-3d;
+      will-change: transform, opacity, filter;
+      transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: none;
     }
 
-    .foyer h1 em {
-      font-style: italic;
-      color: var(--brass);
-      font-weight: 400;
-    }
-
-    .foyer-desc {
-      color: var(--ink-muted);
-      font-size: 0.98rem;
-      max-width: 54ch;
-      margin-bottom: 22px;
-    }
-
-    .shelf-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .filter-tab {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: transparent;
-      color: var(--ink-muted);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .filter-tab:hover {
-      color: var(--ink);
-      border-color: var(--brass-border);
-    }
-
-    .filter-tab.active {
-      background: var(--paper);
-      color: var(--bg);
-      border-color: var(--paper);
-      font-weight: 600;
-    }
-
-    .volume-counter {
-      margin-left: auto;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--ink-dim);
-      letter-spacing: 0.06em;
-    }
-
-    /* Library Centerpiece Pedestal (Blender 3D Artifact) */
-    .pedestal {
+    .card-shell {
       position: relative;
-      border-radius: 18px;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      padding: 10px;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.04) 45%,
+        rgba(255, 255, 255, 0.09) 100%
+      );
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow:
+        0 34px 80px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.16) inset,
+        0 1px 0 rgba(255, 255, 255, 0.35) inset;
       overflow: hidden;
-      border: 1px solid var(--line-strong);
-      background: var(--bg-wood);
-      aspect-ratio: 16 / 9;
-      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.55);
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
     }
 
-    .pedestal img,
-    .pedestal model-viewer {
+    .site-card.is-active .card-shell {
+      box-shadow:
+        0 44px 110px rgba(0, 0, 0, 0.78),
+        0 0 60px rgba(var(--accent), 0.22),
+        0 0 0 1px rgba(255, 255, 255, 0.28) inset,
+        0 1px 0 rgba(255, 255, 255, 0.5) inset;
+    }
+
+    /* Specular glass sheen following cursor */
+    .card-sheen {
       position: absolute;
       inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      background: radial-gradient(
+        340px circle at var(--sx, 50%) var(--sy, 50%),
+        rgba(255, 255, 255, 0.22),
+        transparent 60%
+      );
+      transition: opacity 0.3s ease;
+    }
+
+    .site-card.is-active:hover .card-sheen {
+      opacity: 1;
+    }
+
+    /* Animated Live Preview Viewport */
+    .preview-window {
+      position: relative;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      transition: opacity 0.4s var(--ease);
-    }
-
-    .pedestal model-viewer {
-      opacity: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 45%, #231c15, #0c0a08);
-    }
-
-    .pedestal.is-3d img {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .pedestal.is-3d model-viewer {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .pedestal-bar {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      z-index: 3;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(12, 10, 8, 0.76);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(243, 234, 219, 0.12);
-    }
-
-    .pedestal-label {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      color: var(--ink-muted);
-    }
-
-    .pedestal-label strong {
-      color: var(--brass);
-      font-weight: 500;
-    }
-
-    .pedestal-btn {
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--brass-border);
-      background: var(--brass-soft);
-      color: var(--brass);
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .pedestal-btn:hover {
-      background: var(--brass);
-      color: var(--bg);
-    }
-
-    /* ============================================================
-       SHELF + READING DESK WORKSPACE
-    ============================================================ */
-    .library-stage {
-      display: grid;
-      grid-template-columns: 430px 1fr;
-      gap: 28px;
-      align-items: start;
-    }
-
-    /* Physical Bookshelf Cabinet */
-    .bookcase {
-      background: linear-gradient(180deg, #19140f 0%, #120e0b 100%);
-      border: 1px solid var(--line-strong);
       border-radius: 20px;
-      padding: 22px 20px 26px;
-      box-shadow:
-        0 30px 70px rgba(0, 0, 0, 0.6),
-        inset 0 1px 0 rgba(243, 234, 219, 0.08);
+      overflow: hidden;
+      background: #0a0c12;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
 
-    .bookcase-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .bookcase-title {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--brass);
-    }
-
-    .bookcase-hint {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      color: var(--ink-dim);
-    }
-
-    .shelf-unit {
-      position: relative;
-      padding: 18px 14px 0;
-      margin-bottom: 24px;
-      background: radial-gradient(ellipse at 50% 0%, rgba(213, 176, 110, 0.09), transparent 72%);
-      border-radius: 12px 12px 0 0;
-    }
-
-    .shelf-unit:last-child {
-      margin-bottom: 0;
-    }
-
-    .shelf-books {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      min-height: 238px;
-      padding: 0 6px;
-      overflow-x: auto;
-      scrollbar-width: thin;
-      scrollbar-color: var(--brass-border) transparent;
-    }
-
-    /* Wooden Shelf Plank */
-    .shelf-plank {
-      height: 14px;
-      margin: 0 -6px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, #3b2d21 0%, #261c14 55%, #17110c 100%);
-      border-top: 1px solid rgba(235, 208, 155, 0.22);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
-    }
-
-    /* Individual Cloth-Bound Book Spine */
-    .book-spine {
-      position: relative;
-      flex: 0 0 auto;
-      width: 66px;
-      height: var(--book-h, 224px);
-      border-radius: 5px 5px 2px 2px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-left: 3px solid rgba(255, 255, 255, 0.22);
-      border-right: 3px solid rgba(0, 0, 0, 0.45);
-      background: var(--spine-bg, linear-gradient(90deg, #2a1f1a, #3b2a22 35%, #231915));
-      color: var(--paper);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 6px;
-      transition: transform 0.32s var(--ease), box-shadow 0.32s var(--ease), border-color 0.25s;
-      box-shadow:
-        -4px 0 10px rgba(0, 0, 0, 0.45),
-        inset 0 0 18px rgba(0, 0, 0, 0.28);
-      text-align: center;
-      outline: none;
-    }
-
-    /* Decorative gold-foil spine bands */
-    .book-spine::before,
-    .book-spine::after {
-      content: "";
+    .preview-scaler {
       position: absolute;
-      left: 4px;
-      right: 4px;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(213, 176, 110, 0.65), transparent);
+      top: 0;
+      left: 0;
+      width: 1440px;
+      height: 945px;
+      transform-origin: 0 0;
       pointer-events: none;
+      animation: preview-drift 18s ease-in-out infinite alternate;
     }
 
-    .book-spine::before { top: 28px; }
-    .book-spine::after { bottom: 28px; }
-
-    .book-spine:hover,
-    .book-spine:focus-visible {
-      transform: translateY(-14px) scale(1.02);
-      border-color: var(--brass-bright);
-      box-shadow:
-        0 18px 34px rgba(0, 0, 0, 0.65),
-        0 0 22px rgba(213, 176, 110, 0.22);
-      z-index: 3;
+    .site-card.is-active:hover .preview-scaler {
+      animation-play-state: paused;
     }
 
-    .book-spine.selected {
-      transform: translateY(-18px) scale(1.03);
-      border-color: var(--brass-bright);
-      box-shadow:
-        0 22px 40px rgba(0, 0, 0, 0.72),
-        0 0 28px rgba(213, 176, 110, 0.35);
-      z-index: 4;
-    }
-
-    .spine-call {
-      font-family: var(--mono);
-      font-size: 0.58rem;
-      letter-spacing: 0.08em;
-      color: var(--brass-bright);
-      opacity: 0.9;
-    }
-
-    .spine-title {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      font-family: var(--serif);
-      font-size: 1.08rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      color: var(--paper);
-      max-height: 142px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
-    }
-
-    .spine-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--brass);
-      opacity: 0.85;
-    }
-
-    /* Bookbinding Cloth Palettes */
-    .bind-oxblood { --spine-bg: linear-gradient(90deg, #4b1d1b 0%, #682926 38%, #3a1514 100%); }
-    .bind-forest  { --spine-bg: linear-gradient(90deg, #1b3428 0%, #274a39 38%, #14271e 100%); }
-    .bind-indigo  { --spine-bg: linear-gradient(90deg, #1d2842 0%, #2a3b61 38%, #151d30 100%); }
-    .bind-plum    { --spine-bg: linear-gradient(90deg, #351e3d 0%, #4d2c59 38%, #26152c 100%); }
-    .bind-ochre   { --spine-bg: linear-gradient(90deg, #4d391c 0%, #6b5028 38%, #382914 100%); }
-    .bind-slate   { --spine-bg: linear-gradient(90deg, #242b33 0%, #343e4a 38%, #1a1f26 100%); }
-
-    /* ============================================================
-       READING DESK (OPEN VOLUME + LIVE SITE PREVIEW)
-    ============================================================ */
-    .reading-desk {
-      background: linear-gradient(165deg, #17130f 0%, #100d0a 100%);
-      border: 1px solid var(--line-strong);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: 0 34px 80px rgba(0, 0, 0, 0.62);
-    }
-
-    .desk-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 14px;
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--line);
-      background: rgba(243, 234, 219, 0.02);
-    }
-
-    .desk-meta {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .call-badge {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--brass-border);
-      background: var(--brass-soft);
-      color: var(--brass-bright);
-      letter-spacing: 0.08em;
-    }
-
-    .desk-cat {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--ink-muted);
-    }
-
-    .desk-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .desk-btn {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: transparent;
-      color: var(--ink-muted);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.2s;
-    }
-
-    .desk-btn:hover,
-    .desk-btn.active {
-      color: var(--ink);
-      border-color: var(--brass-border);
-      background: var(--brass-soft);
-    }
-
-    .desk-btn-primary {
-      background: var(--paper);
-      color: var(--bg);
-      border-color: var(--paper);
-      font-weight: 600;
-    }
-
-    .desk-btn-primary:hover {
-      background: var(--brass);
-      border-color: var(--brass);
-      color: var(--bg);
-    }
-
-    .desk-body {
-      padding: 24px;
-    }
-
-    .desk-title-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .desk-title {
-      font-family: var(--serif);
-      font-size: clamp(2rem, 3.2vw, 2.75rem);
-      font-weight: 500;
-      line-height: 1.05;
-      color: var(--paper);
-    }
-
-    .desk-stack {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--brass);
-    }
-
-    .desk-desc {
-      color: var(--ink-muted);
-      font-size: 0.95rem;
-      max-width: 68ch;
-      margin-bottom: 20px;
-    }
-
-    /* Embedded Live Site Viewport */
-    .viewport-frame {
-      position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--line-strong);
-      background: #080706;
-      height: 460px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .viewport-frame iframe {
+    .preview-scaler iframe {
       width: 100%;
       height: 100%;
       border: none;
-      background: #fff;
-      transition: width 0.3s var(--ease);
+      background: #0b0d13;
+      pointer-events: none;
     }
 
-    .viewport-frame.is-mobile iframe {
-      width: 390px;
-      max-width: 100%;
-      border-left: 1px solid var(--line-strong);
-      border-right: 1px solid var(--line-strong);
+    @keyframes preview-drift {
+      0%   { transform: scale(var(--frame-scale, 0.32)) translateY(0px); }
+      50%  { transform: scale(calc(var(--frame-scale, 0.32) * 1.03)) translateY(-18px); }
+      100% { transform: scale(var(--frame-scale, 0.32)) translateY(-6px); }
     }
 
-    /* ============================================================
-       CARD CATALOG VIEW (ALTERNATE VIEW)
-    ============================================================ */
-    .catalog-grid {
-      display: none;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+    /* Subtle dark bottom gradient so the site name is always razor-legible */
+    .preview-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(5, 6, 9, 0.02) 45%,
+        rgba(5, 6, 9, 0.72) 100%
+      );
     }
 
-    .catalog-grid.active {
-      display: grid;
-    }
-
-    .library-stage.hidden {
-      display: none;
-    }
-
-    .index-card {
-      background: linear-gradient(180deg, #17130f 0%, #110e0b 100%);
-      border: 1px solid var(--line-strong);
-      border-radius: 16px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      cursor: pointer;
-      transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s;
-    }
-
-    .index-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--brass-border);
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
-    }
-
-    .index-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--brass);
-      padding-bottom: 10px;
-      border-bottom: 1px dashed var(--line-strong);
-    }
-
-    .index-card h3 {
-      font-family: var(--serif);
-      font-size: 1.65rem;
-      font-weight: 500;
-      color: var(--paper);
-      line-height: 1.1;
-      margin-bottom: 6px;
-    }
-
-    .index-card p {
-      color: var(--ink-muted);
-      font-size: 0.88rem;
-    }
-
-    .index-card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-    }
-
-    .index-card-footer a {
-      color: var(--brass);
+    /* ONLY text on the entire page: the website name link */
+    .site-name-link {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 18px;
+      z-index: 5;
+      color: #ffffff;
       text-decoration: none;
+      font-size: clamp(1.05rem, 1.65vw, 1.45rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transform: translateZ(26px);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      cursor: none;
     }
 
-    .index-card-footer a:hover {
-      text-decoration: underline;
+    .site-card.is-active:hover .site-name-link {
+      transform: translateZ(36px) translateY(-2px);
     }
 
-    /* Footer */
-    .library-footer {
-      margin-top: 64px;
-      padding-top: 28px;
-      border-top: 1px solid var(--line);
+    /* Purely geometric iOS spatial dock dots (0 text) */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 34px;
+      transform: translateX(-50%);
+      z-index: 20;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--ink-dim);
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
     }
 
-    .library-footer a {
-      color: var(--brass);
-      text-decoration: none;
+    .dock-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.28);
+      cursor: none;
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, box-shadow 0.3s ease;
     }
 
-    .empty-shelf {
-      padding: 40px 20px;
-      text-align: center;
-      color: var(--ink-muted);
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      width: 100%;
+    .dock-dot:hover {
+      background: rgba(255, 255, 255, 0.6);
     }
 
-    @media (max-width: 1080px) {
-      .foyer {
-        grid-template-columns: 1fr;
-      }
-      .library-stage {
-        grid-template-columns: 1fr;
-      }
-      .catalog-grid {
-        grid-template-columns: repeat(2, 1fr);
+    .dock-dot.active {
+      width: 30px;
+      background: #ffffff;
+      box-shadow: 0 0 16px rgba(var(--accent), 0.75);
+    }
+
+    /* Custom iOS Magnetic Glass Cursor */
+    .cursor-dot,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 100;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+    }
+
+    .cursor-dot {
+      width: 7px;
+      height: 7px;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .cursor-ring {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(4px);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  background 0.25s ease;
+    }
+
+    body.cursor-hover .cursor-ring {
+      width: 62px;
+      height: 62px;
+      border-color: rgba(255, 255, 255, 0.65);
+      background: rgba(var(--accent), 0.12);
+    }
+
+    body.cursor-down .cursor-ring {
+      width: 30px;
+      height: 30px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Click Ripple Burst */
+    .click-ripple {
+      position: fixed;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+      z-index: 90;
+      transform: translate(-50%, -50%) scale(0.5);
+      animation: ripple-out 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes ripple-out {
+      to {
+        transform: translate(-50%, -50%) scale(6.5);
+        opacity: 0;
       }
     }
 
-    @media (max-width: 640px) {
-      .catalog-grid {
-        grid-template-columns: 1fr;
+    @media (hover: none) and (pointer: coarse) {
+      html, body, .site-card, .site-name-link, .dock-dot {
+        cursor: auto;
       }
-      .viewport-frame {
-        height: 360px;
-      }
-      .catalog-search input {
-        width: 185px;
+      .cursor-dot, .cursor-ring {
+        display: none;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+      .preview-scaler {
+        animation: none;
       }
     }
   </style>
 </head>
 <body>
-  <div class="library-ambiance" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
+  <div class="aurora" id="aurora" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="stage-floor" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="ex-libris" href="#">
-        <div class="crest" aria-hidden="true">A</div>
-        <div class="ex-libris-text">
-          <span class="ex-libris-title">Avalet</span>
-          <span class="ex-libris-sub">Virtual Library &middot; Est. 2026</span>
-        </div>
-      </a>
-
-      <div class="topbar-controls">
-        <div class="catalog-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input id="search" type="search" placeholder="Search volumes..." aria-label="Search volumes" />
-          <span class="kbd-hint" aria-hidden="true">/</span>
-        </div>
-
-        <div class="view-toggle" role="group" aria-label="Library view mode">
-          <button class="view-btn active" id="mode-shelves" type="button">Shelves</button>
-          <button class="view-btn" id="mode-catalog" type="button">Catalog</button>
-        </div>
-
-        <a class="pill-link" href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
-      </div>
-    </div>
-  </header>
-
-  <main class="library-shell">
-    <!-- Foyer -->
-    <section class="foyer">
-      <div>
-        <div class="foyer-kicker">Ex Libris &middot; Digital Archive</div>
-        <h1>A virtual <em>library</em> of web worlds &amp; sites.</h1>
-        <p class="foyer-desc">
-          Pull any volume from the shelves to inspect its archival dossier and browse the live website directly on the reading desk.
-        </p>
-        <div class="shelf-filters">
-          <button class="filter-tab active" data-filter="all" type="button">All Volumes</button>
-          <button class="filter-tab" data-filter="website" type="button">Websites</button>
-          <button class="filter-tab" data-filter="game" type="button">3D &amp; Games</button>
-          <button class="filter-tab" data-filter="preview" type="button">Previews</button>
-          <span class="volume-counter" id="volume-counter">05 VOLUMES</span>
-        </div>
-      </div>
-
-      <div class="pedestal" id="pedestal">
-        <img src="assets/hero-blender.png" alt="Obsidian and gold library centerpiece sculpture rendered in Blender Cycles" />
-        <model-viewer
-          src="assets/hero-sculpture.glb"
-          alt="Interactive 3D library centerpiece sculpture"
-          camera-controls
-          auto-rotate
-          shadow-intensity="1"
-          exposure="1.15"
-        ></model-viewer>
-        <div class="pedestal-bar">
-          <span class="pedestal-label"><strong>Artifact 00</strong> &middot; Blender 3D Centerpiece</span>
-          <button class="pedestal-btn" id="toggle-3d" type="button">Inspect 3D &orarr;</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Primary Shelves + Reading Desk View -->
-    <section class="library-stage" id="library-stage">
-      <aside class="bookcase" aria-label="Virtual Bookshelf">
-        <div class="bookcase-header">
-          <span class="bookcase-title">Stacks &amp; Editions</span>
-          <span class="bookcase-hint">Click a spine to open</span>
-        </div>
-        <div id="shelves-container"></div>
-      </aside>
-
-      <article class="reading-desk" aria-live="polite">
-        <div class="desk-header">
-          <div class="desk-meta">
-            <span class="call-badge" id="desk-call">AV-001</span>
-            <span class="desk-cat" id="desk-cat">3D &amp; Game</span>
-          </div>
-          <div class="desk-actions">
-            <button class="desk-btn active" id="desk-desktop" type="button">Desktop</button>
-            <button class="desk-btn" id="desk-mobile" type="button">Mobile</button>
-            <a class="desk-btn" id="desk-source" href="#" target="_blank" rel="noopener noreferrer">Source</a>
-            <a class="desk-btn desk-btn-primary" id="desk-launch" href="#" target="_blank" rel="noopener noreferrer">Open Full Site &nearr;</a>
-          </div>
-        </div>
-
-        <div class="desk-body">
-          <div class="desk-title-row">
-            <h2 class="desk-title" id="desk-title">San Mateu House GTA</h2>
-            <span class="desk-stack" id="desk-stack">Blender · Three.js · 3D Web Game</span>
-          </div>
-          <p class="desk-desc" id="desk-desc"></p>
-          <div class="viewport-frame" id="viewport-frame">
-            <iframe id="desk-iframe" title="Live website on the reading desk" loading="lazy"></iframe>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- Alternate Card Catalog View -->
-    <section class="catalog-grid" id="catalog-grid" aria-label="Archival Card Catalog"></section>
-
-    <footer class="library-footer">
-      <span>AVALET VIRTUAL LIBRARY &middot; AUTO-INDEXED VIA GITHUB PAGES</span>
-      <a href="https://github.com/avalet" target="_blank" rel="noopener noreferrer">github.com/avalet &nearr;</a>
-    </footer>
+  <main class="stage" id="stage">
+    <div class="carousel-ring" id="ring"></div>
   </main>
+
+  <nav class="dock" id="dock" aria-label="Sites"></nav>
+
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
 
   <script>
     const USERNAME = "avalet";
 
-    const curatedVolumes = [
+    const sites = [
       {
-        call: "AV-001",
         repo: "san-mateu-house-gta",
-        title: "San Mateu House GTA",
-        spine: "San Mateu GTA",
-        stack: "Blender · Three.js · 3D Web Game",
-        description: "GTA-style 3D web game of 19 Carrer St Francesc (San Mateu, Spain) built from Blender & Three.js.",
+        name: "San Mateu House GTA",
         url: "https://avalet.github.io/san-mateu-house-gta/",
-        category: "game",
-        binding: "bind-oxblood",
-        height: 232
+        accent: "255, 148, 92",
+        accent2: "110, 180, 255"
       },
       {
-        call: "AV-002",
         repo: "heliniere-site",
-        title: "La Hélinière",
-        spine: "La Hélinière",
-        stack: "Hospitality · HTML5 Redesign",
-        description: "Refonte HTML5 du site du gîte La Hélinière (Villiers-Charlemagne, Mayenne).",
+        name: "La Hélinière",
         url: "https://avalet.github.io/heliniere-site/",
-        category: "website",
-        binding: "bind-forest",
-        height: 218
+        accent: "130, 205, 160",
+        accent2: "225, 195, 130"
       },
       {
-        call: "AV-003",
         repo: "henry-street-dash",
-        title: "Henry Street Dash",
-        spine: "Henry Street",
-        stack: "2.5D Arcade · North Dublin",
-        description: "A stylized 2.5D comic-arcade endless runner set on Henry Street, North Dublin.",
+        name: "Henry Street Dash",
         url: "https://avalet.github.io/henry-street-dash/",
-        category: "game",
-        binding: "bind-plum",
-        height: 226
+        accent: "196, 128, 255",
+        accent2: "255, 165, 105"
       },
       {
-        call: "AV-004",
         repo: "ninh-thi-hoa-portfolio",
-        title: "Ninh Thi Hoa — Portfolio",
-        spine: "Ninh Thi Hoa",
-        stack: "Personal Brand · Dublin",
-        description: "B2B Account Management & Customer Success portfolio based in Dublin.",
+        name: "Ninh Thi Hoa",
         url: "https://avalet.github.io/ninh-thi-hoa-portfolio/",
-        category: "website",
-        binding: "bind-indigo",
-        height: 214
+        accent: "115, 178, 255",
+        accent2: "215, 190, 145"
       },
       {
-        call: "AV-005",
         repo: "villiers-charlemagne-previews",
-        title: "Villiers-Charlemagne Previews",
-        spine: "VC Previews",
-        stack: "Private Staging · Showcase",
-        description: "Espace de prévisualisation privé.",
+        name: "Villiers-Charlemagne Previews",
         url: "https://avalet.github.io/villiers-charlemagne-previews/",
-        category: "preview",
-        binding: "bind-ochre",
-        height: 204
+        accent: "225, 190, 125",
+        accent2: "135, 160, 220"
       }
     ];
 
-    const extraBindings = ["bind-slate", "bind-indigo", "bind-forest", "bind-oxblood", "bind-ochre", "bind-plum"];
+    const extraAccents = [
+      ["125, 190, 255", "180, 140, 255"],
+      ["255, 160, 130", "130, 205, 225"],
+      ["145, 220, 175", "220, 185, 125"]
+    ];
 
-    let volumes = [...curatedVolumes];
-    let activeFilter = "all";
-    let searchQuery = "";
-    let selectedRepo = volumes[0].repo;
+    const stage = document.getElementById("stage");
+    const ring = document.getElementById("ring");
+    const dock = document.getElementById("dock");
+    const aurora = document.getElementById("aurora");
+    const cursorDot = document.getElementById("cursor-dot");
+    const cursorRing = document.getElementById("cursor-ring");
 
-    const shelvesContainer = document.getElementById("shelves-container");
-    const catalogGrid = document.getElementById("catalog-grid");
-    const libraryStage = document.getElementById("library-stage");
-    const volumeCounter = document.getElementById("volume-counter");
-    const searchEl = document.getElementById("search");
-    const filterTabs = document.querySelectorAll(".filter-tab");
+    let activeIndex = 0;
+    let targetAngle = 0;
+    let currentAngle = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartAngle = 0;
+    let dragMoved = false;
+    let wheelTimeout = null;
 
-    const modeShelvesBtn = document.getElementById("mode-shelves");
-    const modeCatalogBtn = document.getElementById("mode-catalog");
+    // Smooth cursor + parallax state
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let ringX = mouseX;
+    let ringY = mouseY;
+    let normX = 0;
+    let normY = 0;
+    let smoothNormX = 0;
+    let smoothNormY = 0;
 
-    const deskCall = document.getElementById("desk-call");
-    const deskCat = document.getElementById("desk-cat");
-    const deskTitle = document.getElementById("desk-title");
-    const deskStack = document.getElementById("desk-stack");
-    const deskDesc = document.getElementById("desk-desc");
-    const deskLaunch = document.getElementById("desk-launch");
-    const deskSource = document.getElementById("desk-source");
-    const deskIframe = document.getElementById("desk-iframe");
-    const viewportFrame = document.getElementById("viewport-frame");
-    const deskDesktopBtn = document.getElementById("desk-desktop");
-    const deskMobileBtn = document.getElementById("desk-mobile");
-
-    const pedestal = document.getElementById("pedestal");
-    const toggle3dBtn = document.getElementById("toggle-3d");
-
-    toggle3dBtn.addEventListener("click", () => {
-      const is3d = pedestal.classList.toggle("is-3d");
-      toggle3dBtn.innerHTML = is3d ? "Studio Render &#9635;" : "Inspect 3D &orarr;";
-    });
-
-    deskDesktopBtn.addEventListener("click", () => {
-      viewportFrame.classList.remove("is-mobile");
-      deskDesktopBtn.classList.add("active");
-      deskMobileBtn.classList.remove("active");
-    });
-
-    deskMobileBtn.addEventListener("click", () => {
-      viewportFrame.classList.add("is-mobile");
-      deskMobileBtn.classList.add("active");
-      deskDesktopBtn.classList.remove("active");
-    });
-
-    modeShelvesBtn.addEventListener("click", () => {
-      modeShelvesBtn.classList.add("active");
-      modeCatalogBtn.classList.remove("active");
-      libraryStage.classList.remove("hidden");
-      catalogGrid.classList.remove("active");
-    });
-
-    modeCatalogBtn.addEventListener("click", () => {
-      modeCatalogBtn.classList.add("active");
-      modeShelvesBtn.classList.remove("active");
-      libraryStage.classList.add("hidden");
-      catalogGrid.classList.add("active");
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && document.activeElement !== searchEl) {
-        e.preventDefault();
-        searchEl.focus();
-      }
-    });
+    function getRadius() {
+      const cardW = Math.min(490, Math.max(290, window.innerWidth * 0.34));
+      const count = Math.max(sites.length, 4);
+      return Math.max(360, Math.round((cardW * 0.62) / Math.tan(Math.PI / count)) + 90);
+    }
 
     function escapeHtml(str) {
       return String(str)
@@ -1151,153 +473,251 @@
         .replace(/"/g, "&quot;");
     }
 
-    function formatRepoTitle(name) {
+    function formatRepoName(name) {
       return name.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     }
 
-    function getFilteredVolumes() {
-      const q = searchQuery.trim().toLowerCase();
-      return volumes.filter((v) => {
-        const matchesCat = activeFilter === "all" || v.category === activeFilter;
-        const matchesQuery =
-          !q ||
-          v.title.toLowerCase().includes(q) ||
-          v.description.toLowerCase().includes(q) ||
-          v.repo.toLowerCase().includes(q) ||
-          v.call.toLowerCase().includes(q);
-        return matchesCat && matchesQuery;
+    function updateAccent(idx) {
+      const s = sites[idx];
+      if (!s) return;
+      document.documentElement.style.setProperty("--accent", s.accent);
+      document.documentElement.style.setProperty("--accent-2", s.accent2);
+    }
+
+    function selectIndex(idx, instant = false) {
+      const n = sites.length;
+      const step = 360 / n;
+      const wrapped = ((idx % n) + n) % n;
+
+      // Shortest angular path around the 3D weapon wheel
+      const desiredMod = -wrapped * step;
+      const currentMod = ((targetAngle % 360) + 360) % 360;
+      const desiredNorm = ((desiredMod % 360) + 360) % 360;
+      let delta = desiredNorm - currentMod;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+
+      targetAngle += delta;
+      if (instant) currentAngle = targetAngle;
+
+      activeIndex = wrapped;
+      updateAccent(activeIndex);
+      updateDock();
+    }
+
+    function snapToNearest() {
+      const n = sites.length;
+      const step = 360 / n;
+      const nearestSteps = Math.round(-targetAngle / step);
+      targetAngle = -nearestSteps * step;
+      activeIndex = ((nearestSteps % n) + n) % n;
+      updateAccent(activeIndex);
+      updateDock();
+    }
+
+    function updateDock() {
+      dock.querySelectorAll(".dock-dot").forEach((dot, i) => {
+        dot.classList.toggle("active", i === activeIndex);
       });
     }
 
-    function selectVolume(repo) {
-      const vol = volumes.find((v) => v.repo === repo);
-      if (!vol) return;
-      selectedRepo = vol.repo;
-
-      deskCall.textContent = vol.call;
-      deskCat.textContent = vol.category === "game" ? "3D & Game" : vol.category;
-      deskTitle.textContent = vol.title;
-      deskStack.textContent = vol.stack;
-      deskDesc.textContent = vol.description;
-      deskLaunch.href = vol.url;
-      deskSource.href = `https://github.com/${USERNAME}/${vol.repo}`;
-      if (deskIframe.src !== vol.url) {
-        deskIframe.src = vol.url;
-      }
-
-      document.querySelectorAll(".book-spine").forEach((el) => {
-        el.classList.toggle("selected", el.dataset.repo === selectedRepo);
+    function updateFrameScales() {
+      ring.querySelectorAll(".site-card").forEach((card) => {
+        const win = card.querySelector(".preview-window");
+        const scaler = card.querySelector(".preview-scaler");
+        if (!win || !scaler) return;
+        const scale = win.clientWidth / 1440;
+        scaler.style.setProperty("--frame-scale", scale.toFixed(4));
       });
     }
 
-    function render() {
-      const list = getFilteredVolumes();
-      volumeCounter.textContent = `${String(list.length).padStart(2, "0")} ${list.length === 1 ? "VOLUME" : "VOLUMES"}`;
-
-      if (list.length === 0) {
-        shelvesContainer.innerHTML = `<div class="empty-shelf">No volumes found on this shelf.</div>`;
-        catalogGrid.innerHTML = `<div class="empty-shelf">No matching catalog entries.</div>`;
-        return;
-      }
-
-      if (!list.some((v) => v.repo === selectedRepo)) {
-        selectedRepo = list[0].repo;
-      }
-
-      // Split into shelves of up to 5 books each
-      const chunkSize = 5;
-      const chunks = [];
-      for (let i = 0; i < list.length; i += chunkSize) {
-        chunks.push(list.slice(i, i + chunkSize));
-      }
-
-      shelvesContainer.innerHTML = chunks
+    function buildCarousel() {
+      ring.innerHTML = sites
         .map(
-          (shelf) => `
-          <div class="shelf-unit">
-            <div class="shelf-books">
-              ${shelf
-                .map(
-                  (v) => `
-                <button
-                  class="book-spine ${escapeHtml(v.binding)}${v.repo === selectedRepo ? " selected" : ""}"
-                  style="--book-h: ${v.height || 216}px;"
-                  data-repo="${escapeHtml(v.repo)}"
-                  type="button"
-                  title="${escapeHtml(v.title)}"
-                >
-                  <span class="spine-call">${escapeHtml(v.call)}</span>
-                  <span class="spine-title">${escapeHtml(v.spine || v.title)}</span>
-                  <span class="spine-dot" aria-hidden="true"></span>
-                </button>
-              `
-                )
-                .join("")}
+          (site, i) => `
+          <div class="site-card" data-index="${i}">
+            <div class="card-shell">
+              <div class="card-sheen"></div>
+              <div class="preview-window">
+                <div class="preview-scaler">
+                  <iframe src="${escapeHtml(site.url)}" title="${escapeHtml(site.name)}" loading="lazy" tabindex="-1"></iframe>
+                </div>
+                <div class="preview-scrim"></div>
+              </div>
+              <a class="site-name-link" href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
+                ${escapeHtml(site.name)}
+              </a>
             </div>
-            <div class="shelf-plank" aria-hidden="true"></div>
           </div>
         `
         )
         .join("");
 
-      shelvesContainer.querySelectorAll(".book-spine").forEach((btn) => {
-        btn.addEventListener("click", () => selectVolume(btn.dataset.repo));
-      });
-
-      // Render Catalog View
-      catalogGrid.innerHTML = list
+      dock.innerHTML = sites
         .map(
-          (v) => `
-          <article class="index-card" data-repo="${escapeHtml(v.repo)}">
-            <div>
-              <div class="index-card-top">
-                <span>${escapeHtml(v.call)}</span>
-                <span>${escapeHtml(v.category === "game" ? "3D & Game" : v.category)}</span>
-              </div>
-              <h3 style="margin-top: 12px;">${escapeHtml(v.title)}</h3>
-              <p>${escapeHtml(v.description)}</p>
-            </div>
-            <div class="index-card-footer">
-              <span>${escapeHtml(v.stack)}</span>
-              <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Open &nearr;</a>
-            </div>
-          </article>
-        `
+          (site, i) =>
+            `<button class="dock-dot${i === activeIndex ? " active" : ""}" data-index="${i}" type="button" aria-label="${escapeHtml(site.name)}"></button>`
         )
         .join("");
 
-      catalogGrid.querySelectorAll(".index-card").forEach((card) => {
-        card.addEventListener("click", () => {
-          selectVolume(card.dataset.repo);
-          modeShelvesBtn.click();
+      ring.querySelectorAll(".site-card").forEach((card) => {
+        const idx = Number(card.dataset.index);
+        const shell = card.querySelector(".card-shell");
+        const sheen = card.querySelector(".card-sheen");
+        const link = card.querySelector(".site-name-link");
+
+        card.addEventListener("mouseenter", () => document.body.classList.add("cursor-hover"));
+        card.addEventListener("mouseleave", () => {
+          document.body.classList.remove("cursor-hover");
+          shell.style.transform = "";
+        });
+
+        card.addEventListener("mousemove", (e) => {
+          if (idx !== activeIndex) return;
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          sheen.style.setProperty("--sx", `${x * 100}%`);
+          sheen.style.setProperty("--sy", `${y * 100}%`);
+          shell.style.transform = `rotateY(${(x - 0.5) * 10}deg) rotateX(${(0.5 - y) * 8}deg) scale(1.02)`;
+        });
+
+        card.addEventListener("click", (e) => {
+          if (dragMoved) return;
+          if (idx !== activeIndex) {
+            e.preventDefault();
+            selectIndex(idx);
+          } else if (e.target !== link) {
+            window.open(sites[idx].url, "_blank", "noopener,noreferrer");
+          }
         });
       });
 
-      selectVolume(selectedRepo);
+      dock.querySelectorAll(".dock-dot").forEach((dot) => {
+        dot.addEventListener("mouseenter", () => document.body.classList.add("cursor-hover"));
+        dot.addEventListener("mouseleave", () => document.body.classList.remove("cursor-hover"));
+        dot.addEventListener("click", () => selectIndex(Number(dot.dataset.index)));
+      });
+
+      updateAccent(activeIndex);
+      requestAnimationFrame(updateFrameScales);
     }
 
-    searchEl.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      render();
-    });
+    // Main 60fps spring animation loop
+    function animate() {
+      currentAngle += (targetAngle - currentAngle) * 0.11;
+      smoothNormX += (normX - smoothNormX) * 0.08;
+      smoothNormY += (normY - smoothNormY) * 0.08;
 
-    filterTabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        filterTabs.forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        activeFilter = tab.dataset.filter;
-        render();
+      // Cursor spring follow
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+      cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+      cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+
+      // Subtle aurora parallax
+      aurora.style.transform = `translate3d(${smoothNormX * -28}px, ${smoothNormY * -22}px, 0)`;
+
+      // Position 3D weapon-selector ring
+      const radius = getRadius();
+      const n = sites.length;
+      const step = 360 / n;
+
+      ring.style.transform = `translateZ(${-radius * 0.82}px) rotateX(${smoothNormY * -4.5}deg) rotateY(${currentAngle + smoothNormX * 5.5}deg)`;
+
+      const cards = ring.querySelectorAll(".site-card");
+      cards.forEach((card, i) => {
+        const baseAngle = i * step;
+        const rel = (((baseAngle + currentAngle) % 360) + 540) % 360 - 180; // -180 to 180
+        const absRel = Math.abs(rel);
+        const proximity = Math.max(0, 1 - absRel / 135);
+        const scale = 0.78 + proximity * 0.26;
+        const opacity = 0.22 + proximity * 0.78;
+        const blur = absRel < 16 ? 0 : Math.min(6, (absRel - 16) * 0.05);
+
+        card.style.transform = `rotateY(${baseAngle}deg) translateZ(${radius}px) scale(${scale.toFixed(3)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.filter = blur > 0.2 ? `blur(${blur.toFixed(2)}px) brightness(${0.55 + proximity * 0.45})` : `brightness(1)`;
+        card.style.zIndex = String(Math.round(proximity * 100));
+        card.classList.toggle("is-active", absRel < step * 0.42);
       });
+
+      requestAnimationFrame(animate);
+    }
+
+    // Mouse / Pointer interactions
+    window.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      normX = (e.clientX / window.innerWidth) * 2 - 1;
+      normY = (e.clientY / window.innerHeight) * 2 - 1;
+    }, { passive: true });
+
+    window.addEventListener("mousedown", (e) => {
+      document.body.classList.add("cursor-down");
+      const ripple = document.createElement("div");
+      ripple.className = "click-ripple";
+      ripple.style.left = `${e.clientX}px`;
+      ripple.style.top = `${e.clientY}px`;
+      document.body.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove());
     });
 
-    render();
+    window.addEventListener("mouseup", () => {
+      document.body.classList.remove("cursor-down");
+    });
 
-    // Auto-discover any future GitHub Pages repositories as new volumes
+    // Wheel spin (weapon-selector feel)
+    window.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      targetAngle -= delta * 0.16;
+      clearTimeout(wheelTimeout);
+      wheelTimeout = setTimeout(snapToNearest, 130);
+    }, { passive: false });
+
+    // Drag to spin (mouse + touch)
+    stage.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      dragMoved = false;
+      dragStartX = e.clientX;
+      dragStartAngle = targetAngle;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 6) dragMoved = true;
+      targetAngle = dragStartAngle + dx * 0.28;
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (!isDragging) return;
+      isDragging = false;
+      if (dragMoved) snapToNearest();
+    });
+
+    // Keyboard Left / Right / Enter
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") selectIndex(activeIndex + 1);
+      else if (e.key === "ArrowLeft") selectIndex(activeIndex - 1);
+      else if (e.key === "Enter" && sites[activeIndex]) {
+        window.open(sites[activeIndex].url, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    window.addEventListener("resize", updateFrameScales);
+
+    buildCarousel();
+    selectIndex(0, true);
+    requestAnimationFrame(animate);
+
+    // Auto-discover any future GitHub Pages repositories
     fetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated`)
       .then((res) => (res.ok ? res.json() : []))
       .then((repos) => {
         if (!Array.isArray(repos)) return;
-        const known = new Set(volumes.map((v) => v.repo.toLowerCase()));
+        const known = new Set(sites.map((s) => s.repo.toLowerCase()));
         let added = false;
 
         for (const repo of repos) {
@@ -1306,24 +726,22 @@
           if (name.toLowerCase() === "index" || name.toLowerCase() === `${USERNAME}.github.io`) continue;
           if (known.has(name.toLowerCase())) continue;
 
-          const nextIdx = volumes.length + 1;
-          volumes.push({
-            call: `AV-${String(nextIdx).padStart(3, "0")}`,
+          const palette = extraAccents[sites.length % extraAccents.length];
+          sites.push({
             repo: name,
-            title: formatRepoTitle(name),
-            spine: formatRepoTitle(name),
-            stack: "GitHub Pages · Auto-Indexed",
-            description: repo.description || `GitHub Pages volume for ${name}.`,
+            name: formatRepoName(name),
             url: `https://${USERNAME}.github.io/${name}/`,
-            category: "website",
-            binding: extraBindings[nextIdx % extraBindings.length],
-            height: 206 + (nextIdx % 4) * 7
+            accent: palette[0],
+            accent2: palette[1]
           });
           known.add(name.toLowerCase());
           added = true;
         }
 
-        if (added) render();
+        if (added) {
+          buildCarousel();
+          selectIndex(activeIndex, true);
+        }
       })
       .catch(() => {});
   </script>
