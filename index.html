@@ -93,7 +93,7 @@
       place-items: center;
       perspective: 1650px;
       perspective-origin: 50% 48%;
-      touch-action: pan-y;
+      touch-action: none;
     }
 
     .carousel-ring {
@@ -446,6 +446,9 @@
     let isDragging = false;
     let dragStartX = 0;
     let dragStartAngle = 0;
+    let dragLastX = 0;
+    let dragLastTime = 0;
+    let dragVelocity = 0;
     let dragMoved = false;
     let wheelTimeout = null;
 
@@ -605,9 +608,9 @@
 
     // Main 60fps spring animation loop
     function animate() {
-      currentAngle += (targetAngle - currentAngle) * 0.11;
-      smoothNormX += (normX - smoothNormX) * 0.08;
-      smoothNormY += (normY - smoothNormY) * 0.08;
+      currentAngle += (targetAngle - currentAngle) * 0.22;
+      smoothNormX += (normX - smoothNormX) * 0.12;
+      smoothNormY += (normY - smoothNormY) * 0.12;
 
       // Cursor spring follow
       ringX += (mouseX - ringX) * 0.18;
@@ -667,34 +670,48 @@
       document.body.classList.remove("cursor-down");
     });
 
-    // Wheel spin (weapon-selector feel)
+    // Wheel spin (snappy weapon-selector feel)
     window.addEventListener("wheel", (e) => {
       e.preventDefault();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      targetAngle -= delta * 0.16;
+      targetAngle -= delta * 0.34;
       clearTimeout(wheelTimeout);
-      wheelTimeout = setTimeout(snapToNearest, 130);
+      wheelTimeout = setTimeout(snapToNearest, 85);
     }, { passive: false });
 
-    // Drag to spin (mouse + touch)
+    // Drag / swipe to spin with flick momentum (mouse + touch)
     stage.addEventListener("pointerdown", (e) => {
       isDragging = true;
       dragMoved = false;
       dragStartX = e.clientX;
+      dragLastX = e.clientX;
+      dragLastTime = performance.now();
+      dragVelocity = 0;
       dragStartAngle = targetAngle;
     });
 
     window.addEventListener("pointermove", (e) => {
       if (!isDragging) return;
+      const now = performance.now();
+      const dt = Math.max(1, now - dragLastTime);
+      const stepDx = e.clientX - dragLastX;
+      dragVelocity = stepDx / dt; // px per ms
+      dragLastX = e.clientX;
+      dragLastTime = now;
+
       const dx = e.clientX - dragStartX;
-      if (Math.abs(dx) > 6) dragMoved = true;
-      targetAngle = dragStartAngle + dx * 0.28;
+      if (Math.abs(dx) > 5) dragMoved = true;
+      targetAngle = dragStartAngle + dx * 0.65;
     });
 
     window.addEventListener("pointerup", () => {
       if (!isDragging) return;
       isDragging = false;
-      if (dragMoved) snapToNearest();
+      if (dragMoved) {
+        // Apply flick momentum before snapping
+        targetAngle += dragVelocity * 110;
+        snapToNearest();
+      }
     });
 
     // Keyboard Left / Right / Enter
