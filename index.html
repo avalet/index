@@ -452,6 +452,100 @@
     let dragMoved = false;
     let wheelTimeout = null;
 
+    // Subtle iOS-style Web Audio API spatial sound engine (zero external files)
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let lastSwipeSoundTime = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+        const len = Math.floor(audioCtx.sampleRate * 0.35);
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = (b0 + b1 + b2 + white * 0.015) * 0.6;
+        }
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSwipeSound(intensity = 0.5) {
+      const nowMs = performance.now();
+      if (nowMs - lastSwipeSoundTime < 95) return;
+      lastSwipeSoundTime = nowMs;
+
+      const ctx = ensureAudio();
+      if (!ctx || !noiseBuffer) return;
+      const t = ctx.currentTime;
+      const gainAmt = Math.min(0.085, 0.025 + Math.min(1, intensity) * 0.055);
+
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.setValueAtTime(1.4, t);
+      filter.frequency.setValueAtTime(240 + intensity * 180, t);
+      filter.frequency.exponentialRampToValueAtTime(620 + intensity * 260, t + 0.11);
+      filter.frequency.exponentialRampToValueAtTime(190, t + 0.24);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(gainAmt, t + 0.045);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(t);
+      src.stop(t + 0.26);
+    }
+
+    function playSelectSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, t);
+      master.gain.linearRampToValueAtTime(0.075, t + 0.022);
+      master.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(1850, t);
+      lp.frequency.exponentialRampToValueAtTime(720, t + 0.45);
+
+      master.connect(lp);
+      lp.connect(ctx.destination);
+
+      // Warm ambient glass chord (fundamental + soft fifth)
+      const freqs = [392.0, 587.33];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        osc.type = idx === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(f * 0.992, t);
+        osc.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+        oscGain.gain.setValueAtTime(idx === 0 ? 0.72 : 0.28, t);
+        osc.connect(oscGain);
+        oscGain.connect(master);
+        osc.start(t);
+        osc.stop(t + 0.5);
+      });
+    }
+
     // Smooth cursor + parallax state
     let mouseX = window.innerWidth / 2;
     let mouseY = window.innerHeight / 2;
@@ -503,9 +597,11 @@
       targetAngle += delta;
       if (instant) currentAngle = targetAngle;
 
+      const prevIndex = activeIndex;
       activeIndex = wrapped;
       updateAccent(activeIndex);
       updateDock();
+      if (!instant && prevIndex !== activeIndex) playSelectSound();
     }
 
     function snapToNearest() {
@@ -513,9 +609,11 @@
       const step = 360 / n;
       const nearestSteps = Math.round(-targetAngle / step);
       targetAngle = -nearestSteps * step;
+      const prevIndex = activeIndex;
       activeIndex = ((nearestSteps % n) + n) % n;
       updateAccent(activeIndex);
       updateDock();
+      if (prevIndex !== activeIndex) playSelectSound();
     }
 
     function updateDock() {
@@ -675,12 +773,14 @@
       e.preventDefault();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       targetAngle -= delta * 0.34;
+      if (Math.abs(delta) > 4) playSwipeSound(Math.min(1, Math.abs(delta) / 100));
       clearTimeout(wheelTimeout);
       wheelTimeout = setTimeout(snapToNearest, 85);
     }, { passive: false });
 
     // Drag / swipe to spin with flick momentum (mouse + touch)
     stage.addEventListener("pointerdown", (e) => {
+      ensureAudio();
       isDragging = true;
       dragMoved = false;
       dragStartX = e.clientX;
@@ -700,7 +800,10 @@
       dragLastTime = now;
 
       const dx = e.clientX - dragStartX;
-      if (Math.abs(dx) > 5) dragMoved = true;
+      if (Math.abs(dx) > 5) {
+        dragMoved = true;
+        if (Math.abs(stepDx) > 3) playSwipeSound(Math.min(1, Math.abs(dragVelocity) * 0.9));
+      }
       targetAngle = dragStartAngle + dx * 0.65;
     });
 
