@@ -35,22 +35,21 @@
       cursor: none;
     }
 
-    /* Dynamic iOS-style ambient aurora backdrop */
+    /* Soft ambient aurora backdrop (zero full-viewport blur filter pass) */
     .aurora {
       position: fixed;
-      inset: -20%;
+      inset: -8%;
       z-index: 0;
       pointer-events: none;
+      contain: strict;
       background:
-        radial-gradient(60vmax 50vmax at 32% 38%, rgba(var(--accent), 0.22), transparent 62%),
-        radial-gradient(55vmax 45vmax at 72% 62%, rgba(var(--accent-2), 0.16), transparent 64%),
-        radial-gradient(40vmax 40vmax at 50% 50%, rgba(255, 255, 255, 0.03), transparent 70%);
-      filter: blur(48px);
-      transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        radial-gradient(56vmax 46vmax at 32% 38%, rgba(var(--accent), 0.24) 0%, rgba(var(--accent), 0.1) 36%, transparent 70%),
+        radial-gradient(52vmax 42vmax at 72% 62%, rgba(var(--accent-2), 0.18) 0%, rgba(var(--accent-2), 0.07) 36%, transparent 70%),
+        radial-gradient(38vmax 38vmax at 50% 50%, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 36%, transparent 70%);
       will-change: transform;
     }
 
-    /* Subtle iOS optical vignette & micro-grain */
+    /* Subtle iOS optical vignette */
     .vignette {
       position: fixed;
       inset: 0;
@@ -59,16 +58,7 @@
       background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(3, 4, 7, 0.78) 100%);
     }
 
-    .noise {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      opacity: 0.028;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* Subtle floor reflection halo */
+    /* Soft floor reflection halo (no filter: blur) */
     .stage-floor {
       position: fixed;
       left: 50%;
@@ -77,11 +67,9 @@
       height: 180px;
       transform: translateX(-50%) rotateX(78deg);
       border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(var(--accent), 0.26), transparent 70%);
-      filter: blur(36px);
+      background: radial-gradient(ellipse at center, rgba(var(--accent), 0.24) 0%, rgba(var(--accent), 0.08) 42%, transparent 72%);
       z-index: 2;
       pointer-events: none;
-      transition: background 0.8s ease;
     }
 
     /* 3D Weapon-Selector Carousel Stage */
@@ -104,7 +92,7 @@
       will-change: transform;
     }
 
-    /* Individual 3D Glass Site Card */
+    /* Individual 3D Glass Site Card (driven purely by JS rAF, no fighting transitions) */
     .site-card {
       position: absolute;
       left: 50%;
@@ -115,8 +103,9 @@
       margin-top: calc(clamp(290px, 34vw, 490px) * -0.34);
       border-radius: 28px;
       transform-style: preserve-3d;
-      will-change: transform, opacity, filter;
-      transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform, opacity;
       cursor: none;
     }
 
@@ -126,27 +115,28 @@
       height: 100%;
       border-radius: 28px;
       padding: 10px;
-      background: linear-gradient(
-        145deg,
-        rgba(255, 255, 255, 0.16) 0%,
-        rgba(255, 255, 255, 0.04) 45%,
-        rgba(255, 255, 255, 0.09) 100%
-      );
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.16) 0%,
+          rgba(255, 255, 255, 0.045) 45%,
+          rgba(255, 255, 255, 0.095) 100%
+        ),
+        rgba(12, 15, 22, 0.84);
       box-shadow:
-        0 34px 80px rgba(0, 0, 0, 0.65),
+        0 24px 54px rgba(0, 0, 0, 0.58),
         0 0 0 1px rgba(255, 255, 255, 0.16) inset,
         0 1px 0 rgba(255, 255, 255, 0.35) inset;
       overflow: hidden;
+      contain: layout style;
       transform-style: preserve-3d;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
     }
 
     .site-card.is-active .card-shell {
       box-shadow:
-        0 44px 110px rgba(0, 0, 0, 0.78),
-        0 0 60px rgba(var(--accent), 0.22),
+        0 32px 76px rgba(0, 0, 0, 0.72),
+        0 0 44px rgba(var(--accent), 0.22),
         0 0 0 1px rgba(255, 255, 255, 0.28) inset,
         0 1px 0 rgba(255, 255, 255, 0.5) inset;
     }
@@ -164,14 +154,14 @@
         rgba(255, 255, 255, 0.22),
         transparent 60%
       );
-      transition: opacity 0.3s ease;
+      transition: opacity 0.28s ease;
     }
 
     .site-card.is-active:hover .card-sheen {
       opacity: 1;
     }
 
-    /* Animated Live Preview Viewport */
+    /* Preview Viewport */
     .preview-window {
       position: relative;
       width: 100%;
@@ -182,33 +172,52 @@
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
 
-    .preview-scaler {
+    /* Always-on rich dual-tone ambient surface for zero-iframe inactive cards */
+    .preview-ambient {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.015) 38%, transparent 62%),
+        radial-gradient(75% 75% at 24% 22%, rgba(var(--card-accent, var(--accent)), 0.42) 0%, rgba(var(--card-accent, var(--accent)), 0.14) 44%, transparent 76%),
+        radial-gradient(72% 72% at 80% 78%, rgba(var(--card-accent-2, var(--accent-2)), 0.34) 0%, rgba(var(--card-accent-2, var(--accent-2)), 0.1) 46%, transparent 78%),
+        linear-gradient(180deg, #10141f 0%, #090b11 100%);
+    }
+
+    .preview-ambient::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(110% 60% at 50% 0%, rgba(255, 255, 255, 0.12) 0%, transparent 52%),
+        linear-gradient(125deg, transparent 36%, rgba(255, 255, 255, 0.06) 50%, transparent 64%);
+    }
+
+    /* Single active-card live iframe wrapper (mounted only after carousel settles) */
+    .preview-iframe-wrap {
       position: absolute;
       top: 0;
       left: 0;
-      width: 1440px;
-      height: 945px;
+      z-index: 1;
+      width: 1200px;
+      height: 788px;
       transform-origin: 0 0;
       pointer-events: none;
-      animation: preview-drift 18s ease-in-out infinite alternate;
+      opacity: 0;
+      transition: opacity 0.35s ease;
     }
 
-    .site-card.is-active:hover .preview-scaler {
-      animation-play-state: paused;
+    .preview-iframe-wrap.is-loaded {
+      opacity: 1;
     }
 
-    .preview-scaler iframe {
+    .preview-iframe-wrap iframe {
       width: 100%;
       height: 100%;
       border: none;
-      background: #0b0d13;
+      background: transparent;
       pointer-events: none;
-    }
-
-    @keyframes preview-drift {
-      0%   { transform: scale(var(--frame-scale, 0.32)) translateY(0px); }
-      50%  { transform: scale(calc(var(--frame-scale, 0.32) * 1.03)) translateY(-18px); }
-      100% { transform: scale(var(--frame-scale, 0.32)) translateY(-6px); }
     }
 
     /* Subtle dark bottom gradient so the site name is always razor-legible */
@@ -222,6 +231,17 @@
         rgba(5, 6, 9, 0.02) 45%,
         rgba(5, 6, 9, 0.72) 100%
       );
+    }
+
+    /* Compositor-only alpha dimming overlay (replaces filter: brightness/blur) */
+    .card-dim {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: #050609;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
     }
 
     /* ONLY text on the entire page: the website name link */
@@ -263,8 +283,8 @@
       padding: 10px 16px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
     }
@@ -289,7 +309,7 @@
       box-shadow: 0 0 16px rgba(var(--accent), 0.75);
     }
 
-    /* Custom iOS Magnetic Glass Cursor */
+    /* Custom iOS Magnetic Glass Cursor (GPU transform-only, no backdrop blur) */
     .cursor-dot,
     .cursor-ring {
       position: fixed;
@@ -298,7 +318,6 @@
       pointer-events: none;
       z-index: 100;
       border-radius: 50%;
-      transform: translate(-50%, -50%);
       will-change: transform;
     }
 
@@ -307,31 +326,35 @@
       height: 7px;
       background: #ffffff;
       box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
-      transition: transform 0.15s ease, opacity 0.2s ease;
     }
 
     .cursor-ring {
-      width: 38px;
-      height: 38px;
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      background: rgba(255, 255, 255, 0.04);
-      backdrop-filter: blur(4px);
-      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.25s ease,
-                  background 0.25s ease;
+      width: 40px;
+      height: 40px;
     }
 
-    body.cursor-hover .cursor-ring {
-      width: 62px;
-      height: 62px;
+    .cursor-ring-inner {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.04);
+      transform: scale(1);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease,
+                  background 0.22s ease;
+      will-change: transform;
+    }
+
+    body.cursor-hover .cursor-ring-inner {
+      transform: scale(1.55);
       border-color: rgba(255, 255, 255, 0.65);
       background: rgba(var(--accent), 0.12);
     }
 
-    body.cursor-down .cursor-ring {
-      width: 30px;
-      height: 30px;
+    body.cursor-down .cursor-ring-inner {
+      transform: scale(0.75);
       background: rgba(255, 255, 255, 0.18);
     }
 
@@ -365,8 +388,16 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .preview-scaler {
+      .card-shell,
+      .site-name-link,
+      .dock-dot,
+      .cursor-ring-inner,
+      .preview-iframe-wrap {
+        transition: none;
+      }
+      .click-ripple {
         animation: none;
+        display: none;
       }
     }
   </style>
@@ -374,7 +405,6 @@
 <body>
   <div class="aurora" id="aurora" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
-  <div class="noise" aria-hidden="true"></div>
   <div class="stage-floor" aria-hidden="true"></div>
 
   <main class="stage" id="stage">
@@ -383,11 +413,16 @@
 
   <nav class="dock" id="dock" aria-label="Sites"></nav>
 
-  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"><span class="cursor-ring-inner"></span></div>
   <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
 
   <script>
     const USERNAME = "avalet";
+    const IFRAME_W = 1200;
+    const IFRAME_H = 788;
+    const CULL_ANGLE = 95;
+    const IFRAME_MOUNT_DELAY = 280;
+    const IFRAME_REVEAL_FALLBACK = 1600;
 
     const sites = [
       {
@@ -424,6 +459,41 @@
         url: "https://avalet.github.io/villiers-charlemagne-previews/",
         accent: "225, 190, 125",
         accent2: "135, 160, 220"
+      },
+      {
+        repo: "3d-library",
+        name: "3D Library",
+        url: "https://avalet.github.io/3d-library/",
+        accent: "102, 208, 255",
+        accent2: "152, 134, 255"
+      },
+      {
+        repo: "looper",
+        name: "Looper",
+        url: "https://avalet.github.io/looper/",
+        accent: "255, 122, 168",
+        accent2: "120, 195, 255"
+      },
+      {
+        repo: "henrystreetv2",
+        name: "Henry Street V2",
+        url: "https://avalet.github.io/henrystreetv2/",
+        accent: "158, 132, 255",
+        accent2: "255, 184, 118"
+      },
+      {
+        repo: "henrystreetv1",
+        name: "Henry Street V1",
+        url: "https://avalet.github.io/henrystreetv1/",
+        accent: "255, 170, 105",
+        accent2: "130, 152, 235"
+      },
+      {
+        repo: "daw",
+        name: "DAW",
+        url: "https://avalet.github.io/daw/",
+        accent: "96, 222, 198",
+        accent2: "130, 156, 255"
       }
     ];
 
@@ -440,6 +510,10 @@
     const cursorDot = document.getElementById("cursor-dot");
     const cursorRing = document.getElementById("cursor-ring");
 
+    const coarsePointer = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    const cardItems = [];
+    const dockDots = [];
+
     let activeIndex = 0;
     let targetAngle = 0;
     let currentAngle = 0;
@@ -451,6 +525,23 @@
     let dragVelocity = 0;
     let dragMoved = false;
     let wheelTimeout = null;
+
+    // Cached layout metrics
+    let viewportW = window.innerWidth;
+    let viewportH = window.innerHeight;
+    let cachedRadius = 460;
+    let hoverRect = null;
+    let hoverRectIndex = -1;
+
+    // Demand-driven animation loop state
+    let rafId = null;
+    let lastFrameTime = 0;
+
+    // Single active iframe state
+    let activeIframeWrap = null;
+    let activeIframeIndex = -1;
+    let iframeMountTimer = null;
+    let iframeRevealTimer = null;
 
     // Subtle iOS-style Web Audio API spatial sound engine (zero external files)
     let audioCtx = null;
@@ -530,7 +621,6 @@
       master.connect(lp);
       lp.connect(ctx.destination);
 
-      // Warm ambient glass chord (fundamental + soft fifth)
       const freqs = [392.0, 587.33];
       freqs.forEach((f, idx) => {
         const osc = ctx.createOscillator();
@@ -547,8 +637,8 @@
     }
 
     // Smooth cursor + parallax state
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
+    let mouseX = viewportW / 2;
+    let mouseY = viewportH / 2;
     let ringX = mouseX;
     let ringY = mouseY;
     let normX = 0;
@@ -556,10 +646,15 @@
     let smoothNormX = 0;
     let smoothNormY = 0;
 
-    function getRadius() {
-      const cardW = Math.min(490, Math.max(290, window.innerWidth * 0.34));
+    function updateMetrics() {
+      viewportW = window.innerWidth;
+      viewportH = window.innerHeight;
+      const cardW = Math.min(490, Math.max(290, viewportW * 0.34));
       const count = Math.max(sites.length, 4);
-      return Math.max(360, Math.round((cardW * 0.62) / Math.tan(Math.PI / count)) + 90);
+      cachedRadius = Math.max(360, Math.round((cardW * 0.62) / Math.tan(Math.PI / count)) + 90);
+      hoverRect = null;
+      hoverRectIndex = -1;
+      rescaleActiveIframe();
     }
 
     function escapeHtml(str) {
@@ -581,8 +676,103 @@
       document.documentElement.style.setProperty("--accent-2", s.accent2);
     }
 
+    function updateDock() {
+      for (let i = 0; i < dockDots.length; i++) {
+        dockDots[i].classList.toggle("active", i === activeIndex);
+      }
+    }
+
+    function rescaleActiveIframe() {
+      if (!activeIframeWrap || activeIframeIndex < 0) return;
+      const item = cardItems[activeIframeIndex];
+      if (!item) return;
+      const w = item.previewWin.clientWidth;
+      if (w > 0) {
+        const scale = w / IFRAME_W;
+        activeIframeWrap.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+    }
+
+    function unmountActiveIframe() {
+      if (iframeMountTimer !== null) {
+        clearTimeout(iframeMountTimer);
+        iframeMountTimer = null;
+      }
+      if (iframeRevealTimer !== null) {
+        clearTimeout(iframeRevealTimer);
+        iframeRevealTimer = null;
+      }
+      if (activeIframeWrap) {
+        const frame = activeIframeWrap.querySelector("iframe");
+        if (frame) {
+          frame.onload = null;
+          frame.src = "about:blank";
+        }
+        activeIframeWrap.remove();
+        activeIframeWrap = null;
+        activeIframeIndex = -1;
+      }
+    }
+
+    function scheduleActiveIframe(idx) {
+      if (document.hidden || isDragging) return;
+      if (idx < 0 || idx >= cardItems.length) return;
+      if (activeIframeIndex === idx && activeIframeWrap) return;
+
+      if (iframeMountTimer !== null) {
+        clearTimeout(iframeMountTimer);
+        iframeMountTimer = null;
+      }
+
+      iframeMountTimer = setTimeout(() => {
+        iframeMountTimer = null;
+        if (document.hidden || isDragging || activeIndex !== idx) return;
+        const item = cardItems[idx];
+        if (!item) return;
+
+        unmountActiveIframe();
+
+        const wrap = document.createElement("div");
+        wrap.className = "preview-iframe-wrap";
+        const w = item.previewWin.clientWidth || Math.min(470, Math.max(270, viewportW * 0.32));
+        wrap.style.transform = `scale(${(w / IFRAME_W).toFixed(4)})`;
+
+        const iframe = document.createElement("iframe");
+        iframe.title = item.site.name;
+        iframe.tabIndex = -1;
+        iframe.loading = "eager";
+        iframe.setAttribute("aria-hidden", "true");
+
+        const reveal = () => {
+          if (iframeRevealTimer !== null) {
+            clearTimeout(iframeRevealTimer);
+            iframeRevealTimer = null;
+          }
+          if (activeIframeWrap === wrap) {
+            wrap.classList.add("is-loaded");
+          }
+        };
+
+        iframe.onload = reveal;
+        iframeRevealTimer = setTimeout(reveal, IFRAME_REVEAL_FALLBACK);
+
+        iframe.src = item.site.url;
+        wrap.appendChild(iframe);
+        item.previewWin.insertBefore(wrap, item.scrim);
+
+        activeIframeWrap = wrap;
+        activeIframeIndex = idx;
+      }, IFRAME_MOUNT_DELAY);
+    }
+
+    function clearHoverRect() {
+      hoverRect = null;
+      hoverRectIndex = -1;
+    }
+
     function selectIndex(idx, instant = false) {
       const n = sites.length;
+      if (!n) return;
       const step = 360 / n;
       const wrapped = ((idx % n) + n) % n;
 
@@ -599,159 +789,261 @@
 
       const prevIndex = activeIndex;
       activeIndex = wrapped;
+      clearHoverRect();
+
+      if (prevIndex !== activeIndex) {
+        unmountActiveIframe();
+        if (!instant) playSelectSound();
+      }
+
       updateAccent(activeIndex);
       updateDock();
-      if (!instant && prevIndex !== activeIndex) playSelectSound();
+      requestTick();
+
+      if (instant) {
+        scheduleActiveIframe(activeIndex);
+      }
     }
 
     function snapToNearest() {
       const n = sites.length;
+      if (!n) return;
       const step = 360 / n;
       const nearestSteps = Math.round(-targetAngle / step);
       targetAngle = -nearestSteps * step;
       const prevIndex = activeIndex;
       activeIndex = ((nearestSteps % n) + n) % n;
+      clearHoverRect();
+
+      if (prevIndex !== activeIndex) {
+        unmountActiveIframe();
+        playSelectSound();
+      }
+
       updateAccent(activeIndex);
       updateDock();
-      if (prevIndex !== activeIndex) playSelectSound();
+      requestTick();
     }
 
-    function updateDock() {
-      dock.querySelectorAll(".dock-dot").forEach((dot, i) => {
-        dot.classList.toggle("active", i === activeIndex);
-      });
-    }
+    function appendCard(site, idx) {
+      const card = document.createElement("div");
+      card.className = "site-card";
+      card.dataset.index = String(idx);
+      card.style.setProperty("--card-accent", site.accent);
+      card.style.setProperty("--card-accent-2", site.accent2);
 
-    function updateFrameScales() {
-      ring.querySelectorAll(".site-card").forEach((card) => {
-        const win = card.querySelector(".preview-window");
-        const scaler = card.querySelector(".preview-scaler");
-        if (!win || !scaler) return;
-        const scale = win.clientWidth / 1440;
-        scaler.style.setProperty("--frame-scale", scale.toFixed(4));
-      });
-    }
-
-    function buildCarousel() {
-      ring.innerHTML = sites
-        .map(
-          (site, i) => `
-          <div class="site-card" data-index="${i}">
-            <div class="card-shell">
-              <div class="card-sheen"></div>
-              <div class="preview-window">
-                <div class="preview-scaler">
-                  <iframe src="${escapeHtml(site.url)}" title="${escapeHtml(site.name)}" loading="lazy" tabindex="-1"></iframe>
-                </div>
-                <div class="preview-scrim"></div>
-              </div>
-              <a class="site-name-link" href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
-                ${escapeHtml(site.name)}
-              </a>
-            </div>
+      card.innerHTML = `
+        <div class="card-shell">
+          <div class="card-sheen"></div>
+          <div class="preview-window">
+            <div class="preview-ambient"></div>
+            <div class="preview-scrim"></div>
+            <div class="card-dim"></div>
           </div>
-        `
-        )
-        .join("");
+          <a class="site-name-link" href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">
+            ${escapeHtml(site.name)}
+          </a>
+        </div>
+      `;
 
-      dock.innerHTML = sites
-        .map(
-          (site, i) =>
-            `<button class="dock-dot${i === activeIndex ? " active" : ""}" data-index="${i}" type="button" aria-label="${escapeHtml(site.name)}"></button>`
-        )
-        .join("");
+      const shell = card.querySelector(".card-shell");
+      const sheen = card.querySelector(".card-sheen");
+      const previewWin = card.querySelector(".preview-window");
+      const scrim = card.querySelector(".preview-scrim");
+      const dim = card.querySelector(".card-dim");
+      const link = card.querySelector(".site-name-link");
 
-      ring.querySelectorAll(".site-card").forEach((card) => {
-        const idx = Number(card.dataset.index);
-        const shell = card.querySelector(".card-shell");
-        const sheen = card.querySelector(".card-sheen");
-        const link = card.querySelector(".site-name-link");
-
-        card.addEventListener("mouseenter", () => document.body.classList.add("cursor-hover"));
-        card.addEventListener("mouseleave", () => {
-          document.body.classList.remove("cursor-hover");
-          shell.style.transform = "";
-        });
-
-        card.addEventListener("mousemove", (e) => {
-          if (idx !== activeIndex) return;
-          const rect = card.getBoundingClientRect();
-          const x = (e.clientX - rect.left) / rect.width;
-          const y = (e.clientY - rect.top) / rect.height;
-          sheen.style.setProperty("--sx", `${x * 100}%`);
-          sheen.style.setProperty("--sy", `${y * 100}%`);
-          shell.style.transform = `rotateY(${(x - 0.5) * 10}deg) rotateX(${(0.5 - y) * 8}deg) scale(1.02)`;
-        });
-
-        card.addEventListener("click", (e) => {
-          if (dragMoved) return;
-          if (idx !== activeIndex) {
-            e.preventDefault();
-            selectIndex(idx);
-          } else if (e.target !== link) {
-            window.open(sites[idx].url, "_blank", "noopener,noreferrer");
-          }
-        });
+      card.addEventListener("mouseenter", () => {
+        document.body.classList.add("cursor-hover");
+        if (idx === activeIndex) {
+          hoverRect = card.getBoundingClientRect();
+          hoverRectIndex = idx;
+        }
       });
 
-      dock.querySelectorAll(".dock-dot").forEach((dot) => {
-        dot.addEventListener("mouseenter", () => document.body.classList.add("cursor-hover"));
-        dot.addEventListener("mouseleave", () => document.body.classList.remove("cursor-hover"));
-        dot.addEventListener("click", () => selectIndex(Number(dot.dataset.index)));
+      card.addEventListener("mouseleave", () => {
+        document.body.classList.remove("cursor-hover");
+        if (hoverRectIndex === idx) clearHoverRect();
+        shell.style.transform = "";
       });
 
-      updateAccent(activeIndex);
-      requestAnimationFrame(updateFrameScales);
+      card.addEventListener("mousemove", (e) => {
+        if (coarsePointer || idx !== activeIndex || isDragging) return;
+        if (hoverRectIndex !== idx || !hoverRect) {
+          hoverRect = card.getBoundingClientRect();
+          hoverRectIndex = idx;
+        }
+        const x = (e.clientX - hoverRect.left) / hoverRect.width;
+        const y = (e.clientY - hoverRect.top) / hoverRect.height;
+        sheen.style.setProperty("--sx", `${x * 100}%`);
+        sheen.style.setProperty("--sy", `${y * 100}%`);
+        shell.style.transform = `rotateY(${(x - 0.5) * 10}deg) rotateX(${(0.5 - y) * 8}deg) scale(1.02)`;
+      });
+
+      card.addEventListener("click", (e) => {
+        if (dragMoved) return;
+        if (idx !== activeIndex) {
+          e.preventDefault();
+          selectIndex(idx);
+        } else if (e.target !== link) {
+          window.open(site.url, "_blank", "noopener,noreferrer");
+        }
+      });
+
+      ring.appendChild(card);
+
+      cardItems.push({
+        el: card,
+        shell,
+        sheen,
+        previewWin,
+        scrim,
+        dim,
+        site,
+        index: idx,
+        hidden: null,
+        active: null,
+        zIndex: null
+      });
+
+      const dot = document.createElement("button");
+      dot.className = `dock-dot${idx === activeIndex ? " active" : ""}`;
+      dot.dataset.index = String(idx);
+      dot.type = "button";
+      dot.setAttribute("aria-label", site.name);
+      dot.addEventListener("mouseenter", () => document.body.classList.add("cursor-hover"));
+      dot.addEventListener("mouseleave", () => document.body.classList.remove("cursor-hover"));
+      dot.addEventListener("click", () => selectIndex(idx));
+      dock.appendChild(dot);
+      dockDots.push(dot);
     }
 
-    // Main 60fps spring animation loop
-    function animate() {
-      currentAngle += (targetAngle - currentAngle) * 0.22;
-      smoothNormX += (normX - smoothNormX) * 0.12;
-      smoothNormY += (normY - smoothNormY) * 0.12;
+    function renderFrame() {
+      if (!coarsePointer) {
+        cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+        cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+      }
 
-      // Cursor spring follow
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
-      cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
-      cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+      aurora.style.transform = `translate3d(${(smoothNormX * -28).toFixed(2)}px, ${(smoothNormY * -22).toFixed(2)}px, 0)`;
 
-      // Subtle aurora parallax
-      aurora.style.transform = `translate3d(${smoothNormX * -28}px, ${smoothNormY * -22}px, 0)`;
-
-      // Position 3D weapon-selector ring
-      const radius = getRadius();
-      const n = sites.length;
+      const radius = cachedRadius;
+      const n = cardItems.length;
+      if (!n) return;
       const step = 360 / n;
 
-      ring.style.transform = `translateZ(${-radius * 0.82}px) rotateX(${smoothNormY * -4.5}deg) rotateY(${currentAngle + smoothNormX * 5.5}deg)`;
+      ring.style.transform = `translateZ(${(-radius * 0.82).toFixed(1)}px) rotateX(${(smoothNormY * -4.5).toFixed(3)}deg) rotateY(${(currentAngle + smoothNormX * 5.5).toFixed(3)}deg)`;
 
-      const cards = ring.querySelectorAll(".site-card");
-      cards.forEach((card, i) => {
+      for (let i = 0; i < n; i++) {
+        const item = cardItems[i];
         const baseAngle = i * step;
-        const rel = (((baseAngle + currentAngle) % 360) + 540) % 360 - 180; // -180 to 180
+        const rel = (((baseAngle + currentAngle) % 360) + 540) % 360 - 180;
         const absRel = Math.abs(rel);
+
+        if (absRel > CULL_ANGLE) {
+          if (item.hidden !== true) {
+            item.el.style.visibility = "hidden";
+            item.el.style.pointerEvents = "none";
+            item.hidden = true;
+          }
+          if (item.active !== false) {
+            item.el.classList.remove("is-active");
+            item.active = false;
+          }
+          continue;
+        }
+
+        if (item.hidden !== false) {
+          item.el.style.visibility = "visible";
+          item.el.style.pointerEvents = "auto";
+          item.hidden = false;
+        }
+
         const proximity = Math.max(0, 1 - absRel / 135);
         const scale = 0.78 + proximity * 0.26;
         const opacity = 0.22 + proximity * 0.78;
-        const blur = absRel < 16 ? 0 : Math.min(6, (absRel - 16) * 0.05);
+        const dimOpacity = (1 - proximity) * 0.58;
+        const zIdx = Math.round(proximity * 100);
+        const isActive = absRel < step * 0.42;
 
-        card.style.transform = `rotateY(${baseAngle}deg) translateZ(${radius}px) scale(${scale.toFixed(3)})`;
-        card.style.opacity = opacity.toFixed(3);
-        card.style.filter = blur > 0.2 ? `blur(${blur.toFixed(2)}px) brightness(${0.55 + proximity * 0.45})` : `brightness(1)`;
-        card.style.zIndex = String(Math.round(proximity * 100));
-        card.classList.toggle("is-active", absRel < step * 0.42);
-      });
+        item.el.style.transform = `rotateY(${baseAngle}deg) translateZ(${radius}px) scale(${scale.toFixed(3)})`;
+        item.el.style.opacity = opacity.toFixed(3);
+        item.dim.style.opacity = dimOpacity.toFixed(3);
 
-      requestAnimationFrame(animate);
+        if (item.zIndex !== zIdx) {
+          item.el.style.zIndex = String(zIdx);
+          item.zIndex = zIdx;
+        }
+
+        if (item.active !== isActive) {
+          item.el.classList.toggle("is-active", isActive);
+          item.active = isActive;
+        }
+      }
     }
+
+    function requestTick() {
+      if (document.hidden || rafId !== null) return;
+      lastFrameTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function tick(now) {
+      rafId = null;
+      if (document.hidden) return;
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+
+      const kAngle = 1 - Math.exp(-15 * dt);
+      const kParallax = 1 - Math.exp(-8 * dt);
+      const kCursor = 1 - Math.exp(-14 * dt);
+
+      currentAngle += (targetAngle - currentAngle) * kAngle;
+      smoothNormX += (normX - smoothNormX) * kParallax;
+      smoothNormY += (normY - smoothNormY) * kParallax;
+      if (!coarsePointer) {
+        ringX += (mouseX - ringX) * kCursor;
+        ringY += (mouseY - ringY) * kCursor;
+      }
+
+      const angleDone = Math.abs(targetAngle - currentAngle) < 0.015;
+      const parallaxDone = Math.abs(normX - smoothNormX) < 0.0005 && Math.abs(normY - smoothNormY) < 0.0005;
+      const cursorDone = coarsePointer || (Math.abs(mouseX - ringX) < 0.15 && Math.abs(mouseY - ringY) < 0.15);
+
+      if (!isDragging && angleDone && parallaxDone && cursorDone) {
+        currentAngle = targetAngle;
+        smoothNormX = normX;
+        smoothNormY = normY;
+        if (!coarsePointer) {
+          ringX = mouseX;
+          ringY = mouseY;
+        }
+        renderFrame();
+        scheduleActiveIframe(activeIndex);
+        return;
+      }
+
+      renderFrame();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    // Build initial cards
+    for (let i = 0; i < sites.length; i++) {
+      appendCard(sites[i], i);
+    }
+    updateMetrics();
+    selectIndex(0, true);
+    renderFrame();
+    scheduleActiveIframe(0);
 
     // Mouse / Pointer interactions
     window.addEventListener("mousemove", (e) => {
+      if (coarsePointer) return;
       mouseX = e.clientX;
       mouseY = e.clientY;
-      normX = (e.clientX / window.innerWidth) * 2 - 1;
-      normY = (e.clientY / window.innerHeight) * 2 - 1;
+      normX = (e.clientX / viewportW) * 2 - 1;
+      normY = (e.clientY / viewportH) * 2 - 1;
+      requestTick();
     }, { passive: true });
 
     window.addEventListener("mousedown", (e) => {
@@ -771,16 +1063,20 @@
     // Wheel spin (snappy weapon-selector feel)
     window.addEventListener("wheel", (e) => {
       e.preventDefault();
+      unmountActiveIframe();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       targetAngle -= delta * 0.34;
       if (Math.abs(delta) > 4) playSwipeSound(Math.min(1, Math.abs(delta) / 100));
       clearTimeout(wheelTimeout);
       wheelTimeout = setTimeout(snapToNearest, 85);
+      requestTick();
     }, { passive: false });
 
     // Drag / swipe to spin with flick momentum (mouse + touch)
     stage.addEventListener("pointerdown", (e) => {
       ensureAudio();
+      unmountActiveIframe();
+      clearHoverRect();
       isDragging = true;
       dragMoved = false;
       dragStartX = e.clientX;
@@ -788,6 +1084,7 @@
       dragLastTime = performance.now();
       dragVelocity = 0;
       dragStartAngle = targetAngle;
+      requestTick();
     });
 
     window.addEventListener("pointermove", (e) => {
@@ -795,7 +1092,7 @@
       const now = performance.now();
       const dt = Math.max(1, now - dragLastTime);
       const stepDx = e.clientX - dragLastX;
-      dragVelocity = stepDx / dt; // px per ms
+      dragVelocity = stepDx / dt;
       dragLastX = e.clientX;
       dragLastTime = now;
 
@@ -805,15 +1102,18 @@
         if (Math.abs(stepDx) > 3) playSwipeSound(Math.min(1, Math.abs(dragVelocity) * 0.9));
       }
       targetAngle = dragStartAngle + dx * 0.65;
+      requestTick();
     });
 
     window.addEventListener("pointerup", () => {
       if (!isDragging) return;
       isDragging = false;
       if (dragMoved) {
-        // Apply flick momentum before snapping
         targetAngle += dragVelocity * 110;
         snapToNearest();
+      } else {
+        requestTick();
+        scheduleActiveIframe(activeIndex);
       }
     });
 
@@ -826,13 +1126,25 @@
       }
     });
 
-    window.addEventListener("resize", updateFrameScales);
+    window.addEventListener("resize", () => {
+      updateMetrics();
+      requestTick();
+    });
 
-    buildCarousel();
-    selectIndex(0, true);
-    requestAnimationFrame(animate);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        unmountActiveIframe();
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else {
+        requestTick();
+        scheduleActiveIframe(activeIndex);
+      }
+    });
 
-    // Auto-discover any future GitHub Pages repositories
+    // Incremental auto-discovery for any future GitHub Pages repositories
     fetch(`https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated`)
       .then((res) => (res.ok ? res.json() : []))
       .then((repos) => {
@@ -847,19 +1159,21 @@
           if (known.has(name.toLowerCase())) continue;
 
           const palette = extraAccents[sites.length % extraAccents.length];
-          sites.push({
+          const newSite = {
             repo: name,
             name: formatRepoName(name),
             url: `https://${USERNAME}.github.io/${name}/`,
             accent: palette[0],
             accent2: palette[1]
-          });
+          };
+          sites.push(newSite);
+          appendCard(newSite, sites.length - 1);
           known.add(name.toLowerCase());
           added = true;
         }
 
         if (added) {
-          buildCarousel();
+          updateMetrics();
           selectIndex(activeIndex, true);
         }
       })
