@@ -994,8 +994,8 @@
       const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
 
-      const kAngle = 1 - Math.exp(-15 * dt);
-      const kParallax = 1 - Math.exp(-8 * dt);
+      const kAngle = 1 - Math.exp(-6.5 * dt);
+      const kParallax = 1 - Math.exp(-6 * dt);
       const kCursor = 1 - Math.exp(-14 * dt);
 
       currentAngle += (targetAngle - currentAngle) * kAngle;
@@ -1060,15 +1060,15 @@
       document.body.classList.remove("cursor-down");
     });
 
-    // Wheel spin (snappy weapon-selector feel)
+    // Wheel spin (smooth, controlled weapon-selector feel)
     window.addEventListener("wheel", (e) => {
       e.preventDefault();
       unmountActiveIframe();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      targetAngle -= delta * 0.34;
-      if (Math.abs(delta) > 4) playSwipeSound(Math.min(1, Math.abs(delta) / 100));
+      targetAngle -= delta * 0.12;
+      if (Math.abs(delta) > 4) playSwipeSound(Math.min(1, Math.abs(delta) / 140));
       clearTimeout(wheelTimeout);
-      wheelTimeout = setTimeout(snapToNearest, 85);
+      wheelTimeout = setTimeout(snapToNearest, 130);
       requestTick();
     }, { passive: false });
 
@@ -1101,7 +1101,7 @@
         dragMoved = true;
         if (Math.abs(stepDx) > 3) playSwipeSound(Math.min(1, Math.abs(dragVelocity) * 0.9));
       }
-      targetAngle = dragStartAngle + dx * 0.65;
+      targetAngle = dragStartAngle + dx * 0.24;
       requestTick();
     });
 
@@ -1109,7 +1109,8 @@
       if (!isDragging) return;
       isDragging = false;
       if (dragMoved) {
-        targetAngle += dragVelocity * 110;
+        const flick = Math.max(-54, Math.min(54, dragVelocity * 35));
+        targetAngle += flick;
         snapToNearest();
       } else {
         requestTick();
